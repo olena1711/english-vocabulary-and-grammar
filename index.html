@@ -4,476 +4,646 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WordSkills Book — Інтерактивний словник</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --paper-bg: #f6f2eb;
-      --paper-card: #fffdf9;
-      --border-soft: #e7dfd1;
-      --ink: #1c1917;
-      --muted: #6b645c;
-      --cherry: #9f1239;
-      --cherry-soft: #ffe4e6;
-      --grammar-blue: #0369a1;
-      --grammar-blue-soft: #e0f2fe;
-      --grammar-blue-pale: #f0f9ff;
-      --card-dark: #18181b;
-      --card-dark-border: #27272a;
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f1e7;
+      color: #1c1917;
     }
-
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--paper-bg);
-      color: var(--ink);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
     .font-serif-display {
       font-family: 'Playfair Display', Georgia, serif;
     }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d6ccc0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #b8aa99; }
 
-    /* Dark vocab card styling */
-    .vocab-card {
-      background: var(--card-dark);
-      border: 1px solid var(--card-dark-border);
-      color: #f4f4f5;
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.2s ease, border-color 0.2s ease;
-      min-height: 170px;
-      height: 100%;
-    }
-    .vocab-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
-    }
-    /* Cherry highlight for starred cards */
-    .vocab-card.is-starred {
-      background: var(--cherry);
-      border-color: #881337;
-      color: #fff1f2;
-    }
-    .vocab-card.is-starred .card-ua { color: #ffe4e6; }
-    .vocab-card.is-starred .card-phonetic { color: #fecdd3; }
-    .vocab-card.is-starred .card-divider { border-color: rgba(255, 255, 255, 0.22); }
-    .vocab-card.is-starred .card-example { color: #fff1f2; }
-
-    .card-ua { color: #d4d4d8; }
-    .card-phonetic { color: #a1a1aa; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .card-divider { border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 12px 0 10px; }
-    .card-example { color: #e4e4e7; font-size: 0.875rem; line-height: 1.45; }
-
-    /* Blur translation mode */
-    .hide-translation .card-ua,
-    .hide-translation .card-example {
-      filter: blur(6px);
-      user-select: none;
-      cursor: pointer;
-      transition: filter 0.18s ease;
-    }
-    .hide-translation .vocab-card:hover .card-ua,
-    .hide-translation .vocab-card:hover .card-example,
-    .hide-translation .card-revealed {
-      filter: none !important;
-    }
-
-    /* Grammar blueprint styles (Blue palette) */
+    /* Grammar section card styling */
     .g-section {
-      background: var(--paper-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 24px 26px;
-      box-shadow: 0 2px 10px rgba(28, 25, 23, 0.04);
+      background: #fffdf9;
+      border: 1px solid #e7dfd1;
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
-    .g-title {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #111827;
-      line-height: 1.2;
-      margin-bottom: 18px;
+    @media (min-width: 640px) {
+      .g-section { padding: 1.75rem 2rem; }
     }
-    .g-title .g-accent {
+    .g-accent {
+      color: #0369a1;
       font-family: 'Playfair Display', Georgia, serif;
       font-style: italic;
       font-weight: 600;
-      color: var(--grammar-blue);
-    }
-    .g-card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 18px 20px;
-    }
-    .g-card-tint {
-      background: var(--grammar-blue-pale);
-      border: 1px solid #bae6fd;
-      border-radius: 16px;
-      padding: 18px 20px;
-    }
-    .g-num {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--grammar-blue);
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
     }
     .g-strip {
-      margin-top: 16px;
-      background: #f8fafc;
-      border-left: 4px solid var(--grammar-blue);
-      border-radius: 8px;
-      padding: 11px 16px;
+      background: #f0f9ff;
+      border-left: 4px solid #0369a1;
+      border-radius: 0.75rem;
+      padding: 0.875rem 1rem;
       font-size: 0.875rem;
-      color: #374151;
-      line-height: 1.5;
+      color: #334155;
     }
-    .g-strip .g-tag {
-      font-size: 0.7rem;
+    .g-strip-label {
+      color: #0369a1;
       font-weight: 800;
+      font-size: 0.7rem;
       letter-spacing: 0.06em;
-      color: var(--grammar-blue);
-      margin-right: 8px;
       text-transform: uppercase;
+      margin-right: 0.5rem;
     }
-    .g-hl {
-      color: var(--grammar-blue);
-      font-weight: 700;
-    }
-    .g-table-row {
-      display: grid;
-      grid-template-columns: 44px 1fr 1fr;
-      gap: 12px;
-      padding: 12px 6px;
-      border-top: 1px solid #e5e7eb;
-      align-items: center;
-      font-size: 0.92rem;
-    }
-    @media (max-width: 640px) {
-      .g-table-row {
-        grid-template-columns: 32px 1fr;
-      }
-      .g-table-head-3col {
-        grid-template-columns: 32px 1fr;
-      }
-      .g-table-row-3col {
-        grid-template-columns: 32px 1fr;
-      }
-    }
-    .g-table-row-3col {
-      display: grid;
-      grid-template-columns: 44px 1fr 1fr 1fr;
-      gap: 12px;
-      padding: 12px 6px;
-      border-top: 1px solid #e5e7eb;
-      align-items: center;
-      font-size: 0.92rem;
-    }
-    .g-bar-track {
-      height: 12px;
-      background: #f1f5f9;
-      border-radius: 999px;
-      overflow: hidden;
-      flex: 1;
-    }
-    .g-bar-fill {
-      height: 100%;
-      background: var(--grammar-blue);
-      border-radius: 999px;
-    }
-
-    /* Responsive 12-col vocab grid */
-    .vocab-grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 14px;
-    }
-    .span-3 { grid-column: span 3 / span 3; }
-    .span-4 { grid-column: span 4 / span 4; }
-    .span-6 { grid-column: span 6 / span 6; }
-    @media (max-width: 1100px) {
-      .span-3 { grid-column: span 4 / span 4; }
-      .span-4 { grid-column: span 6 / span 6; }
-      .span-6 { grid-column: span 6 / span 6; }
-    }
-    @media (max-width: 700px) {
-      .span-3, .span-4, .span-6 { grid-column: span 12 / span 12; }
-    }
-
-    /* Custom scrollbar */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #d6cec0; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #bfb4a2; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 bg-[#f6f2eb]/95 backdrop-blur border-b border-[#e7dfd1]">
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#18181b] text-white flex items-center justify-center font-serif-display text-xl font-bold shadow-sm">
-          W
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 bg-[#f6f1e7]/95 backdrop-blur-md border-b border-[#e7dfd1]">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+      <!-- Row 1: Brand + Mobile Menu Button -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-[#1c1917] text-[#fffdf9] flex items-center justify-center font-serif-display font-bold text-xl shrink-0 shadow-sm">
+            W
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-serif-display text-lg sm:text-xl font-bold text-stone-900 leading-tight truncate">
+              WordSkills Book
+            </h1>
+            <p class="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-500 truncate">
+              Особистий інтерактивний словник
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 class="font-serif-display text-lg sm:text-xl font-bold leading-tight text-stone-900">WordSkills Book</h1>
-          <p class="text-[11px] uppercase tracking-[0.08em] text-stone-500 font-medium">Особистий інтерактивний словник</p>
-        </div>
-      </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
-        <div id="levelTabs" class="flex items-center gap-1 flex-wrap"></div>
-        <button id="mobileMenuBtn" class="lg:hidden px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-sm font-semibold text-stone-800 shadow-sm hover:bg-stone-50">
+        <button id="mobileMenuBtn" class="lg:hidden px-3.5 py-2 rounded-xl border border-stone-800 bg-white text-stone-900 text-xs font-bold shadow-sm hover:bg-stone-50 active:scale-95 transition">
           Меню
         </button>
       </div>
-    </div>
 
-    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 pb-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="inline-flex p-1 rounded-xl bg-[#ebe4d8] border border-[#e0d6c6]">
-        <button id="modeLessonsBtn" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Уроки рівня</button>
-        <button id="modeGlossaryBtn" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Зведений словник</button>
-      </div>
-      <div class="flex items-center gap-2">
-        <button id="exportBtn" class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-xs sm:text-sm font-medium text-stone-700 hover:bg-stone-50 transition">
-          ↓ Експорт
-        </button>
-        <label class="px-3 py-1.5 rounded-xl bg-white border border-stone-300 text-xs sm:text-sm font-medium text-stone-700 hover:bg-stone-50 transition cursor-pointer">
-          ↑ Імпорт
-          <input id="importInput" type="file" accept=".json" class="hidden" />
-        </label>
+      <!-- Row 2: Levels + Mode Switch + Export/Import -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="levelBar"></div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex p-1 rounded-xl bg-[#ebe4d8] border border-[#e0d6c6]">
+            <button id="modeLessonsBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Уроки рівня</button>
+            <button id="modeGlossaryBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Зведений словник</button>
+            <button id="modeGrammarGlossaryBtn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">Зведена граматика</button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="exportBtn" class="px-3 py-1.5 rounded-xl bg-[#fffdf9] border border-[#e0d6c6] text-stone-700 text-xs font-semibold hover:bg-white transition flex items-center gap-1.5 shadow-sm">
+              <span>↓</span> Експорт
+            </button>
+            <label class="px-3 py-1.5 rounded-xl bg-[#fffdf9] border border-[#e0d6c6] text-stone-700 text-xs font-semibold hover:bg-white transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+              <span>↑</span> Імпорт
+              <input id="importInput" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN SHELL -->
-  <div class="flex-1 max-w-[1400px] w-full mx-auto flex relative">
+  <!-- Main Layout -->
+  <div class="max-w-[1440px] w-full mx-auto flex-1 flex relative">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-black/30 backdrop-blur-[1px] z-30 lg:hidden"></div>
 
-    <!-- MOBILE BACKDROP -->
-    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
-
-    <!-- SIDEBAR (opens above header on mobile: z-40) -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 lg:z-10 w-[290px] sm:w-[310px] shrink-0 bg-[#fffdf9] lg:bg-transparent border-r border-[#e7dfd1] transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col max-h-screen lg:max-h-[calc(100vh-120px)] lg:sticky lg:top-[120px]">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 lg:top-[116px] left-0 z-40 lg:z-10 h-screen lg:h-[calc(100vh-116px)] w-80 max-w-[85vw] bg-[#f6f1e7] border-r border-[#e7dfd1] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
       <div class="p-4 flex items-center justify-between lg:hidden border-b border-[#e7dfd1]">
-        <span class="font-serif-display font-bold text-base">Уроки рівня</span>
-        <button id="closeSidebarBtn" class="w-8 h-8 rounded-lg hover:bg-stone-100 text-stone-600 font-bold">✕</button>
-      </div>
-
-      <div class="p-4 space-y-3 overflow-y-auto flex-1">
-        <div class="relative">
-          <input id="searchInput" type="text" placeholder="Пошук слова або уроку..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-rose-800/30 focus:border-rose-800" />
-        </div>
-
-        <div id="lessonList" class="space-y-2"></div>
-
-        <button id="addLessonBtn" class="w-full py-2.5 px-3 rounded-xl border border-dashed border-stone-400 text-sm font-semibold text-stone-700 hover:bg-white hover:border-stone-600 transition">
-          + Новий урок
+        <span class="font-serif-display font-bold text-stone-900">Навігація</span>
+        <button id="closeSidebarBtn" class="w-8 h-8 rounded-lg bg-white border border-stone-200 text-stone-700 flex items-center justify-center font-bold hover:bg-stone-50">
+          ✕
         </button>
       </div>
 
-      <div class="p-4 border-t border-[#e7dfd1] flex items-center justify-between text-xs text-stone-500">
-        <span id="sidebarStats">Усього: 0 слів</span>
-        <button id="resetDemoBtn" class="underline hover:text-rose-800 transition">Скинути до демо</button>
+      <div class="p-4 pb-2">
+        <input id="searchInput" type="text" placeholder="Пошук слова, теми або уроку..." class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-[#e0d6c6] text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-[#0369a1]/25 focus:border-[#0369a1]" />
+      </div>
+
+      <div id="sidebarList" class="flex-1 overflow-y-auto px-4 py-2 space-y-2"></div>
+
+      <div class="p-4 border-t border-[#e7dfd1] space-y-2">
+        <button id="newLessonBtn" class="w-full py-2.5 rounded-2xl border border-dashed border-[#c9bda9] text-stone-700 text-sm font-semibold hover:bg-white hover:border-stone-400 transition">
+          + Новий урок
+        </button>
+        <button id="resetDemoBtn" class="w-full py-1.5 text-[11px] font-semibold text-stone-400 hover:text-stone-600 transition">
+          Скинути до демо-даних
+        </button>
       </div>
     </aside>
 
-    <!-- CONTENT AREA -->
-    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-7">
-      <div id="mainContent" class="space-y-6"></div>
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
+      <div id="mainContent" class="max-w-5xl mx-auto space-y-6"></div>
     </main>
   </div>
 
-  <!-- MODAL: ADD WORD -->
-  <div id="wordModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif-display text-xl font-bold">Додати нове слово</h3>
-        <button type="button" onclick="closeModal('wordModal')" class="text-stone-400 hover:text-stone-700 text-lg">✕</button>
+  <!-- Modal: Add Word -->
+  <div id="wordModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#fffdf9] border border-[#e7dfd1] rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl font-bold text-stone-900">Додати слово</h3>
+        <button onclick="closeModal('wordModal')" class="text-stone-400 hover:text-stone-700 font-bold text-lg">✕</button>
       </div>
-      <form id="addWordForm" class="space-y-3">
+      <div class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">Англійське слово / фраза *</label>
-          <input id="wEn" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="наприклад, take a break" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">Переклад українською *</label>
-          <input id="wUa" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="зробити перерву" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">Транскрипція</label>
-            <input id="wPhonetic" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="teɪk ə breɪk" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">Підтема (блок)</label>
-            <input id="wSubtopic" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="Daily routine" />
-          </div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Англійською *</label>
+          <input id="wordEn" type="text" placeholder="наприклад: take a break" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#9f1239]/25 focus:border-[#9f1239]" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">Приклад у реченні</label>
-          <input id="wExample" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="Let's take a short break." />
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Переклад *</label>
+          <input id="wordUa" type="text" placeholder="наприклад: зробити перерву" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#9f1239]/25 focus:border-[#9f1239]" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('wordModal')" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700">Скасувати</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#9f1239] text-white text-sm font-semibold hover:bg-[#881337]">Зберегти</button>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Транскрипція</label>
+          <input id="wordPhonetic" type="text" placeholder="наприклад: /teɪk ə breɪk/" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#9f1239]/25 focus:border-[#9f1239]" />
         </div>
-      </form>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Підтема / блок</label>
+          <input id="wordSubtopic" type="text" placeholder="наприклад: Daily routine" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#9f1239]/25 focus:border-[#9f1239]" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Приклад речення</label>
+          <input id="wordExample" type="text" placeholder="наприклад: Let's take a break at 3." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#9f1239]/25 focus:border-[#9f1239]" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('wordModal')" class="px-4 py-2 rounded-xl border border-stone-200 text-sm font-semibold text-stone-600 hover:bg-stone-50">Скасувати</button>
+        <button id="saveWordBtn" class="px-4 py-2 rounded-xl bg-[#9f1239] text-white text-sm font-semibold hover:bg-[#881337] transition">Зберегти</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL: ADD LESSON -->
-  <div id="lessonModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-stone-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-serif-display text-xl font-bold">Новий урок</h3>
-        <button type="button" onclick="closeModal('lessonModal')" class="text-stone-400 hover:text-stone-700 text-lg">✕</button>
+  <!-- Modal: Add Lesson -->
+  <div id="lessonModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#fffdf9] border border-[#e7dfd1] rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl font-bold text-stone-900">Новий урок</h3>
+        <button onclick="closeModal('lessonModal')" class="text-stone-400 hover:text-stone-700 font-bold text-lg">✕</button>
       </div>
-      <form id="addLessonForm" class="space-y-3">
-        <div class="grid grid-cols-3 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-stone-600 mb-1">№ уроку</label>
-            <input id="lNum" type="number" min="1" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" value="3" />
-          </div>
-          <div class="col-span-2">
-            <label class="block text-xs font-semibold text-stone-600 mb-1">Рівень</label>
-            <select id="lLevel" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm">
-              <option value="A1">A1</option>
-              <option value="A1+" selected>A1+</option>
-              <option value="A2">A2</option>
-              <option value="B1">B1</option>
-              <option value="B2">B2</option>
-              <option value="C1">C1</option>
-            </select>
-          </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Номер уроку</label>
+          <input id="lessonNumber" type="number" min="1" placeholder="3" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">Назва теми (слова) *</label>
-          <input id="lTitle" required class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="наприклад, Free time" />
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Словникова тема *</label>
+          <input id="lessonTitle" type="text" placeholder="наприклад: Food & cooking" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-stone-600 mb-1">Назва граматичної теми</label>
-          <input id="lGrammar" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" placeholder="наприклад, Past Simple" />
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Граматична тема</label>
+          <input id="lessonGrammarTitle" type="text" placeholder="наприклад: Countable / Uncountable" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeModal('lessonModal')" class="px-4 py-2 rounded-xl border border-stone-300 text-sm font-medium text-stone-700">Скасувати</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800">Створити</button>
-        </div>
-      </form>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('lessonModal')" class="px-4 py-2 rounded-xl border border-stone-200 text-sm font-semibold text-stone-600 hover:bg-stone-50">Скасувати</button>
+        <button id="saveLessonBtn" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition">Створити</button>
+      </div>
     </div>
   </div>
 
-  <!-- TOAST NOTIFICATION -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-stone-900 text-white px-4 py-2.5 rounded-xl text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <!-- Modal: Add Grammar Rule -->
+  <div id="grammarModal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-[#fffdf9] border border-[#e7dfd1] rounded-2xl shadow-xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl font-bold text-stone-900">Додати правило</h3>
+        <button onclick="closeModal('grammarModal')" class="text-stone-400 hover:text-stone-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Заголовок правила *</label>
+          <input id="grammarRuleTitle" type="text" placeholder="наприклад: Prepositions of time" class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1">Текст правила *</label>
+          <textarea id="grammarRuleBody" rows="4" placeholder="Пояснення та приклади..." class="w-full px-3 py-2 rounded-xl border border-stone-300 text-sm"></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('grammarModal')" class="px-4 py-2 rounded-xl border border-stone-200 text-sm font-semibold text-stone-600 hover:bg-stone-50">Скасувати</button>
+        <button id="saveGrammarBtn" class="px-4 py-2 rounded-xl bg-[#0369a1] text-white text-sm font-semibold hover:bg-[#075985] transition">Зберегти</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-semibold shadow-lg"></div>
 
   <script>
-    const STORAGE_KEY = 'oxford_word_skills_book_v8';
     const LEVELS = ['A1', 'A1+', 'A2', 'B1', 'B2', 'C1'];
+    const STORAGE_KEY = 'oxford_word_skills_book_v9';
 
-    // Default clean dataset (no duplicates)
-    function createInitialData() {
+    function getDefaultState() {
       return {
         activeLevel: 'A1+',
         activeLessonId: 'lesson_1',
         activeSection: 'vocab', // 'vocab' | 'grammar'
-        mode: 'lessons',        // 'lessons' | 'glossary'
+        mode: 'lessons',        // 'lessons' | 'glossary' | 'grammar_glossary'
         hideTranslation: false,
         onlyStarred: false,
+        activeGlossaryTopic: null,
+        activeGrammarGlossaryTopic: null,
         lessons: [
+          // =========================================================
+          // LESSON 1: Daily routine | Present Simple
+          // =========================================================
           {
             id: 'lesson_1',
-            number: 1,
             level: 'A1+',
+            number: 1,
             title: 'Daily routine',
             grammarTitle: 'Present Simple',
             words: [
-              // --- Daily routine (EXACTLY 15 UNIQUE WORDS) ---
-              // Row 1 (2 cards, span 6 each)
-              { id: 'dr_1', en: 'wake up', ua: 'прокидатися', phonetic: 'weɪk ʌp', subtopic: 'Daily routine', example: 'I wake up at seven every day.', starred: false, span: 6 },
-              { id: 'dr_2', en: 'get up', ua: 'вставати з ліжка', phonetic: 'ɡet ʌp', subtopic: 'Daily routine', example: 'I get up at seven fifteen.', starred: false, span: 6 },
-              // Row 2 (3 cards, span 4 each)
-              { id: 'dr_3', en: 'morning person', ua: '«жайворонок», людина ранку', phonetic: 'ˈmɔːnɪŋ ˈpɜːsən', subtopic: 'Daily routine', example: "She's a morning person.", starred: false, span: 4 },
-              { id: 'dr_4', en: 'night owl', ua: '«сова»', phonetic: 'naɪt aʊl', subtopic: 'Daily routine', example: "I'm a night owl — I work late.", starred: false, span: 4 },
-              { id: 'dr_5', en: 'shift', ua: 'зміна (на роботі)', phonetic: 'ʃɪft', subtopic: 'Daily routine', example: 'Her shift starts at 7:30.', starred: false, span: 4 },
-              // Row 3 (3 cards, span 4 each)
-              { id: 'dr_6', en: 'have breakfast', ua: 'снідати', phonetic: 'hæv ˈbrekfəst', subtopic: 'Daily routine', example: 'We have breakfast together.', starred: false, span: 4 },
-              { id: 'dr_7', en: 'get dressed', ua: 'одягатися', phonetic: 'ɡet drest', subtopic: 'Daily routine', example: 'He gets dressed quickly.', starred: false, span: 4 },
-              { id: 'dr_8', en: 'commute', ua: 'їхати на роботу і назад', phonetic: 'kəˈmjuːt', subtopic: 'Daily routine', example: 'I commute to work by train.', starred: false, span: 4 },
-              // Row 4 (3 cards, span 4 each)
-              { id: 'dr_9', en: 'check emails', ua: 'перевіряти пошту', phonetic: 'tʃek ˈiːmeɪlz', subtopic: 'Daily routine', example: 'I check emails in the morning.', starred: false, span: 4 },
-              { id: 'dr_10', en: 'have a break', ua: 'зробити перерву', phonetic: 'hæv ə breɪk', subtopic: 'Daily routine', example: "Let's have a break at 11.", starred: false, span: 4 },
-              { id: 'dr_11', en: 'do the shopping', ua: 'робити покупки', phonetic: 'duː ðə ˈʃɒpɪŋ', subtopic: 'Daily routine', example: 'I do the shopping on Saturdays.', starred: false, span: 4 },
-              // Row 5 (4 cards, span 3 each)
-              { id: 'dr_12', en: 'go to the gym', ua: 'ходити в спортзал', phonetic: 'ɡəʊ tuː ðə dʒɪm', subtopic: 'Daily routine', example: 'He goes to the gym twice a week.', starred: false, span: 3 },
-              { id: 'dr_13', en: 'cook dinner', ua: 'готувати вечерю', phonetic: 'kʊk ˈdɪnə', subtopic: 'Daily routine', example: 'She cooks dinner at seven.', starred: false, span: 3 },
-              { id: 'dr_14', en: 'relax', ua: 'відпочивати', phonetic: 'rɪˈlæks', subtopic: 'Daily routine', example: 'I relax with a good book.', starred: false, span: 3 },
-              { id: 'dr_15', en: 'go to bed', ua: 'лягати спати', phonetic: 'ɡəʊ tuː bed', subtopic: 'Daily routine', example: 'We go to bed at 11.', starred: false, span: 3 },
+              // --- Daily routine (15 unique words, ordered logically) ---
+              { id: 'w_dr_1', en: 'wake up', ua: 'прокидатися', phonetic: '/weɪk ʌp/', subtopic: 'Daily routine', example: 'I usually wake up at 7 a.m.', starred: false, span: 3 },
+              { id: 'w_dr_2', en: 'get up', ua: 'вставати з ліжка', phonetic: '/ɡet ʌp/', subtopic: 'Daily routine', example: 'She gets up ten minutes after waking up.', starred: false, span: 3 },
+
+              { id: 'w_dr_3', en: 'morning person', ua: '«жайворонок», людина ранку', phonetic: '/ˈmɔːnɪŋ ˈpɜːsn/', subtopic: 'Daily routine', example: 'My sister is a real morning person.', starred: false, span: 2 },
+              { id: 'w_dr_4', en: 'night owl', ua: '«сова»', phonetic: '/naɪt aʊl/', subtopic: 'Daily routine', example: "I'm a night owl — I work best late at night.", starred: false, span: 2 },
+              { id: 'w_dr_5', en: 'shift', ua: 'зміна (на роботі)', phonetic: '/ʃɪft/', subtopic: 'Daily routine', example: 'He works the night shift on Fridays.', starred: false, span: 2 },
+
+              { id: 'w_dr_6', en: 'have breakfast', ua: 'снідати', phonetic: '/hæv ˈbrekfəst/', subtopic: 'Daily routine', example: 'I have breakfast at home before work.', starred: false, span: 2 },
+              { id: 'w_dr_7', en: 'get dressed', ua: 'одягатися', phonetic: '/ɡet drest/', subtopic: 'Daily routine', example: 'He gets dressed quickly in the morning.', starred: false, span: 2 },
+              { id: 'w_dr_8', en: 'commute', ua: 'їхати на роботу / навчання', phonetic: '/kəˈmjuːt/', subtopic: 'Daily routine', example: 'I commute to the office by train.', starred: false, span: 2 },
+
+              { id: 'w_dr_9', en: 'check emails', ua: 'перевіряти пошту', phonetic: '/tʃek ˈiːmeɪlz/', subtopic: 'Daily routine', example: 'She checks emails first thing in the morning.', starred: false, span: 2 },
+              { id: 'w_dr_10', en: 'have a break', ua: 'робити перерву', phonetic: '/hæv ə breɪk/', subtopic: 'Daily routine', example: 'We have a break at eleven.', starred: false, span: 2 },
+              { id: 'w_dr_11', en: 'do the shopping', ua: 'ходити за покупками', phonetic: '/duː ðə ˈʃɒpɪŋ/', subtopic: 'Daily routine', example: 'I do the shopping on Saturdays.', starred: false, span: 2 },
+
+              { id: 'w_dr_12', en: 'go to the gym', ua: 'ходити в спортзал', phonetic: '/ɡəʊ tuː ðə dʒɪm/', subtopic: 'Daily routine', example: 'They go to the gym three times a week.', starred: false, span: 3 },
+              { id: 'w_dr_13', en: 'cook dinner', ua: 'готувати вечерю', phonetic: '/kʊk ˈdɪnə/', subtopic: 'Daily routine', example: 'We usually cook dinner together.', starred: false, span: 3 },
+
+              { id: 'w_dr_14', en: 'relax', ua: 'відпочивати, розслаблятися', phonetic: '/rɪˈlæks/', subtopic: 'Daily routine', example: 'In the evening I relax on the sofa.', starred: false, span: 3 },
+              { id: 'w_dr_15', en: 'go to bed', ua: 'лягати спати', phonetic: '/ɡəʊ tuː bed/', subtopic: 'Daily routine', example: 'We go to bed at 11 p.m.', starred: false, span: 3 },
 
               // --- Collocations ---
-              { id: 'col_1', en: 'have a shower', ua: 'прийняти душ', phonetic: 'hæv ə ˈʃaʊə', subtopic: 'Collocations: have / do / go / get', example: 'I have a shower every morning.', starred: false, span: 3 },
-              { id: 'col_2', en: 'do housework', ua: 'робити хатню роботу', phonetic: 'duː ˈhaʊswɜːk', subtopic: 'Collocations: have / do / go / get', example: 'We do housework on Sundays.', starred: false, span: 3 },
-              { id: 'col_3', en: 'go for a run', ua: 'піти на пробіжку', phonetic: 'ɡəʊ fɔːr ə rʌn', subtopic: 'Collocations: have / do / go / get', example: 'She goes for a run every morning.', starred: false, span: 3 },
-              { id: 'col_4', en: 'get home', ua: 'повернутися додому', phonetic: 'ɡet həʊm', subtopic: 'Collocations: have / do / go / get', example: 'I get home at six o’clock.', starred: false, span: 3 },
+              { id: 'w_col_1', en: 'have (breakfast / a shower / a break)', ua: 'снідати / приймати душ / робити перерву', phonetic: '/hæv/', subtopic: 'Collocations: have / do / go / get', example: 'I have a shower every morning.', starred: false, span: 3 },
+              { id: 'w_col_2', en: 'do (the shopping / housework / homework)', ua: 'робити покупки / хатню роботу / домашнє завдання', phonetic: '/duː/', subtopic: 'Collocations: have / do / go / get', example: 'She does housework on Sundays.', starred: false, span: 3 },
+              { id: 'w_col_3', en: 'go (to work / to the gym / to bed)', ua: 'йти на роботу / в спортзал / спати', phonetic: '/ɡəʊ/', subtopic: 'Collocations: have / do / go / get', example: 'He goes to work by bus.', starred: false, span: 3 },
+              { id: 'w_col_4', en: 'get (up / dressed / home / ready)', ua: 'вставати / одягатися / приходити додому / збиратися', phonetic: '/ɡet/', subtopic: 'Collocations: have / do / go / get', example: 'I get home at 6 p.m.', starred: false, span: 3 },
 
-              // --- Інші слова ---
-              { id: 'oth_1', en: 'on weekdays', ua: 'у будні дні', phonetic: 'ɒn ˈwiːkdeɪz', subtopic: 'Інші слова', example: 'I get up early on weekdays.', starred: false, span: 4 },
-              { id: 'oth_2', en: 'porridge', ua: 'вівсяна каша', phonetic: 'ˈpɒrɪdʒ', subtopic: 'Інші слова', example: 'I usually have porridge for breakfast.', starred: false, span: 4 },
-              { id: 'oth_3', en: 'on Sundays', ua: 'щонеділі', phonetic: 'ɒn ˈsʌndeɪz', subtopic: 'Інші слова', example: 'We relax at home on Sundays.', starred: false, span: 4 }
+              // --- Інші слова (Урок 1) ---
+              { id: 'w_oth_1', en: 'on weekdays', ua: 'у будні дні', phonetic: '/ɒn ˈwiːkdeɪz/', subtopic: 'Інші слова', example: 'I get up early on weekdays.', starred: false, span: 2 },
+              { id: 'w_oth_2', en: 'porridge', ua: 'вівсянка, каша', phonetic: '/ˈpɒrɪdʒ/', subtopic: 'Інші слова', example: 'I often eat porridge for breakfast.', starred: false, span: 2 },
+              { id: 'w_oth_3', en: 'on Sundays', ua: 'щонеділі', phonetic: '/ɒn ˈsʌndeɪz/', subtopic: 'Інші слова', example: 'We visit our parents on Sundays.', starred: false, span: 2 }
             ],
             grammarBlocks: [
-              { id: 'g1_when', type: 'ps_when', title: 'Present Simple: when?' },
-              { id: 'g1_form', type: 'ps_form', title: 'Present Simple: form' },
-              { id: 'g1_s', type: 'ps_spelling', title: 'He, she, it: + s' },
-              { id: 'g1_often', type: 'ps_often', title: 'How often?' }
+              {
+                id: 'g_ps_form',
+                type: 'html',
+                title: 'Present Simple: form',
+                html: `
+                  <div class="g-section space-y-5">
+                    <div>
+                      <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                        Present Simple: <span class="g-accent">form</span>
+                      </h3>
+                      <p class="text-sm text-stone-600 mt-1">
+                        <strong class="text-[#0369a1]">base form</strong> (+ <strong class="text-[#0369a1]">-s / -es</strong> for he, she, it)
+                      </p>
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full min-w-[540px] text-sm border-collapse">
+                        <thead>
+                          <tr class="text-[11px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-200">
+                            <th class="py-2 pr-3 text-left w-14"></th>
+                            <th class="py-2 px-3 text-left">I · YOU · WE · THEY</th>
+                            <th class="py-2 pl-3 text-left">HE · SHE · IT</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-100">
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-base">+</td>
+                            <td class="py-3 px-3 text-stone-800">I <strong class="text-[#0369a1]">work</strong> in an office.</td>
+                            <td class="py-3 pl-3 text-stone-800">She <strong class="text-[#0369a1]">works</strong> in an office.</td>
+                          </tr>
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-base">−</td>
+                            <td class="py-3 px-3 text-stone-800">I <strong class="text-[#0369a1]">don't work</strong> late.</td>
+                            <td class="py-3 pl-3 text-stone-800">She <strong class="text-[#0369a1]">doesn't work</strong> late.</td>
+                          </tr>
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-base">?</td>
+                            <td class="py-3 px-3 text-stone-800"><strong class="text-[#0369a1]">Do</strong> you <strong class="text-[#0369a1]">work</strong> here?</td>
+                            <td class="py-3 pl-3 text-stone-800"><strong class="text-[#0369a1]">Does</strong> she <strong class="text-[#0369a1]">work</strong> here?</td>
+                          </tr>
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-xs">✓ ✕</td>
+                            <td class="py-3 px-3 text-stone-700">Yes, I <strong class="text-[#0369a1]">do</strong>. / No, I <strong class="text-[#0369a1]">don't</strong>.</td>
+                            <td class="py-3 pl-3 text-stone-700">Yes, she <strong class="text-[#0369a1]">does</strong>. / No, she <strong class="text-[#0369a1]">doesn't</strong>.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="g-strip">
+                      <span class="g-strip-label">-S / -ES</span>
+                      work → work<strong>s</strong> · watch → watch<strong>es</strong> · go → go<strong>es</strong> · study → stud<strong>ies</strong> · have → <strong>has</strong>
+                    </div>
+                  </div>
+                `
+              },
+              {
+                id: 'g_ps_when',
+                type: 'html',
+                title: 'Present Simple: when?',
+                html: `
+                  <div class="g-section space-y-5">
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                      Present Simple: <span class="g-accent">when?</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">01</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Habits & routines</h4>
+                        <p class="text-xs text-stone-500">Things we do regularly every day or week.</p>
+                        <p class="text-sm text-stone-800 pt-1">I <strong class="text-[#0369a1]">wake up</strong> at 7 a.m.<br/>She <strong class="text-[#0369a1]">drinks</strong> coffee every morning.</p>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">02</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Permanent situations</h4>
+                        <p class="text-xs text-stone-500">Facts about your job, home, or life.</p>
+                        <p class="text-sm text-stone-800 pt-1">He <strong class="text-[#0369a1]">lives</strong> in Kyiv.<br/>We <strong class="text-[#0369a1]">work</strong> for an IT company.</p>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">03</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Facts & timetables</h4>
+                        <p class="text-xs text-stone-500">Always true or fixed schedules.</p>
+                        <p class="text-sm text-stone-800 pt-1">Water <strong class="text-[#0369a1]">boils</strong> at 100°C.<br/>The train <strong class="text-[#0369a1]">leaves</strong> at 8:30.</p>
+                      </div>
+                    </div>
+                  </div>
+                `
+              },
+              {
+                id: 'g_ps_freq',
+                type: 'html',
+                title: 'Adverbs of frequency',
+                html: `
+                  <div class="g-section space-y-4">
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                      Adverbs of <span class="g-accent">frequency</span>
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-center">
+                      <div class="p-3 rounded-xl bg-[#e0f2fe] border border-[#bae6fd]"><div class="text-xs font-extrabold text-[#0369a1]">100%</div><div class="text-sm font-bold text-stone-900 mt-0.5">always</div></div>
+                      <div class="p-3 rounded-xl bg-[#f0f9ff] border border-[#e0f2fe]"><div class="text-xs font-extrabold text-[#0369a1]">80%</div><div class="text-sm font-bold text-stone-900 mt-0.5">usually</div></div>
+                      <div class="p-3 rounded-xl bg-[#f0f9ff] border border-[#e0f2fe]"><div class="text-xs font-extrabold text-[#0369a1]">60%</div><div class="text-sm font-bold text-stone-900 mt-0.5">often</div></div>
+                      <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-xs font-extrabold text-stone-500">40%</div><div class="text-sm font-bold text-stone-900 mt-0.5">sometimes</div></div>
+                      <div class="p-3 rounded-xl bg-white border border-stone-200"><div class="text-xs font-extrabold text-stone-500">10%</div><div class="text-sm font-bold text-stone-900 mt-0.5">rarely</div></div>
+                      <div class="p-3 rounded-xl bg-stone-50 border border-stone-200"><div class="text-xs font-extrabold text-stone-400">0%</div><div class="text-sm font-bold text-stone-900 mt-0.5">never</div></div>
+                    </div>
+                    <div class="g-strip">
+                      <span class="g-strip-label">WORD ORDER</span>
+                      Before main verbs: I <strong class="text-[#0369a1]">usually</strong> wake up early. · After <strong>be</strong>: She is <strong class="text-[#0369a1]">always</strong> late.
+                    </div>
+                  </div>
+                `
+              },
+              {
+                id: 'g_ps_ua',
+                type: 'html',
+                title: 'Present Simple: UA tip',
+                html: `
+                  <div class="g-section">
+                    <div class="g-strip">
+                      <span class="g-strip-label">UA</span>
+                      Не забувай про <strong>-s</strong> для <em>he / she / it</em> у стверджувальних реченнях (<strong>She works</strong>, а не She work), і про те, що після <strong>does / doesn't</strong> дієслово повертається у початкову форму (<strong>Does she work?</strong>).
+                    </div>
+                  </div>
+                `
+              }
             ]
           },
+
+          // =========================================================
+          // LESSON 2: Busy life | Present Continuous
+          // =========================================================
           {
             id: 'lesson_2',
-            number: 2,
             level: 'A1+',
+            number: 2,
             title: 'Busy life',
             grammarTitle: 'Present Continuous',
             words: [
-              // --- Busy life (13 unique words) ---
-              // Row 1 (2 paired cards)
-              { id: 'bl_1', en: 'work from home', ua: 'працювати з дому', phonetic: 'wɜːk frəm həʊm', subtopic: 'Busy life', example: 'I work from home on Fridays.', starred: false, span: 6 },
-              { id: 'bl_2', en: 'work in an office', ua: 'працювати в офісі', phonetic: 'wɜːk ɪn ən ˈɒfɪs', subtopic: 'Busy life', example: 'I work in an office.', starred: false, span: 6 },
-              // Row 2 (3 time-marker cards together)
-              { id: 'bl_3', en: 'temporary', ua: 'тимчасовий', phonetic: 'ˈtemprəri', subtopic: 'Busy life', example: "It's a temporary job, just for summer.", starred: false, span: 4 },
-              { id: 'bl_4', en: 'at the moment', ua: 'зараз, наразі', phonetic: 'ət ðə ˈməʊmənt', subtopic: 'Busy life', example: "He's not here at the moment.", starred: false, span: 4 },
-              { id: 'bl_5', en: 'these days', ua: 'останнім часом', phonetic: 'ðiːz deɪz', subtopic: 'Busy life', example: "These days I'm learning Spanish.", starred: false, span: 4 },
-              // Row 3
-              { id: 'bl_6', en: 'be busy', ua: 'бути зайнятим', phonetic: 'bi ˈbɪzi', subtopic: 'Busy life', example: "Sorry, I'm really busy today.", starred: false, span: 3 },
-              { id: 'bl_7', en: 'a deadline', ua: 'кінцевий термін', phonetic: 'ˈdedlaɪn', subtopic: 'Busy life', example: 'The deadline is on Friday.', starred: false, span: 3 },
-              { id: 'bl_8', en: 'a meeting', ua: 'зустріч, нарада', phonetic: 'ˈmiːtɪŋ', subtopic: 'Busy life', example: "She's in a meeting right now.", starred: false, span: 3 },
-              { id: 'bl_9', en: 'a colleague', ua: 'колега', phonetic: 'ˈkɒliːɡ', subtopic: 'Busy life', example: 'My colleagues are very friendly.', starred: false, span: 3 },
-              // Row 4
-              { id: 'bl_10', en: 'a project', ua: 'проєкт', phonetic: 'ˈprɒdʒekt', subtopic: 'Busy life', example: "We're working on a new project.", starred: false, span: 3 },
-              { id: 'bl_11', en: 'multitask', ua: 'робити кілька справ одночасно', phonetic: 'ˌmʌltiˈtɑːsk', subtopic: 'Busy life', example: 'Mums are experts at multitasking.', starred: false, span: 3 },
-              { id: 'bl_12', en: 'take a call', ua: 'відповісти на дзвінок', phonetic: 'teɪk ə kɔːl', subtopic: 'Busy life', example: 'Excuse me, I need to take this call.', starred: false, span: 3 },
-              { id: 'bl_13', en: 'run late', ua: 'запізнюватися', phonetic: 'rʌn leɪt', subtopic: 'Busy life', example: "I'm running late — start without me!", starred: false, span: 3 },
+              // --- Busy life (13 unique words, ordered logically) ---
+              { id: 'w_bl_1', en: 'be busy', ua: 'бути зайнятим', phonetic: '/bi ˈbɪzi/', subtopic: 'Busy life', example: "Sorry, I'm really busy today.", starred: false, span: 2 },
+              { id: 'w_bl_2', en: 'a deadline', ua: 'кінцевий термін', phonetic: '/ˈdedlaɪn/', subtopic: 'Busy life', example: 'The deadline is on Friday.', starred: false, span: 2 },
+              { id: 'w_bl_3', en: 'a meeting', ua: 'зустріч, нарада', phonetic: '/ˈmiːtɪŋ/', subtopic: 'Busy life', example: "She's in a meeting right now.", starred: false, span: 2 },
 
-              // --- Інші слова ---
-              { id: 'bl_o1', en: 'carry a lot of folders', ua: 'нести багато папок', phonetic: 'ˈkæri ə lɒt əv ˈfəʊldəz', subtopic: 'Інші слова', example: "She's carrying a lot of folders.", starred: false, span: 4 },
-              { id: 'bl_o2', en: 'hold a cup of coffee', ua: 'тримати чашку кави', phonetic: 'həʊld ə kʌp əv ˈkɒfi', subtopic: 'Інші слова', example: "She's holding a cup of coffee.", starred: false, span: 4 },
-              { id: 'bl_o3', en: 'hold a pen', ua: 'тримати ручку', phonetic: 'həʊld ə pen', subtopic: 'Інші слова', example: "She's holding a pen.", starred: false, span: 4 }
+              { id: 'w_bl_4', en: 'a colleague', ua: 'колега', phonetic: '/ˈkɒliːɡ/', subtopic: 'Busy life', example: 'My colleagues are very friendly.', starred: false, span: 2 },
+              { id: 'w_bl_5', en: 'a project', ua: 'проєкт', phonetic: '/ˈprɒdʒekt/', subtopic: 'Busy life', example: "We're working on a new project.", starred: false, span: 2 },
+              { id: 'w_bl_6', en: 'multitask', ua: 'робити кілька справ одночасно', phonetic: '/ˌmʌltiˈtɑːsk/', subtopic: 'Busy life', example: 'Mums are experts at multitasking.', starred: false, span: 2 },
+
+              { id: 'w_bl_7', en: 'work from home', ua: 'працювати з дому', phonetic: '/wɜːk frəm həʊm/', subtopic: 'Busy life', example: 'I work from home on Fridays.', starred: false, span: 3 },
+              { id: 'w_bl_8', en: 'work in an office', ua: 'працювати в офісі', phonetic: '/wɜːk ɪn ən ˈɒfɪs/', subtopic: 'Busy life', example: 'She works in an office in the city centre.', starred: false, span: 3 },
+
+              { id: 'w_bl_9', en: 'take a call', ua: 'відповісти на дзвінок', phonetic: '/teɪk ə kɔːl/', subtopic: 'Busy life', example: 'Excuse me, I need to take this call.', starred: false, span: 3 },
+              { id: 'w_bl_10', en: 'run late', ua: 'запізнюватися', phonetic: '/rʌn leɪt/', subtopic: 'Busy life', example: "I'm running late — start without me!", starred: false, span: 3 },
+
+              { id: 'w_bl_11', en: 'temporary', ua: 'тимчасовий', phonetic: '/ˈtemprəri/', subtopic: 'Busy life', example: "It's a temporary job, just for summer.", starred: false, span: 2 },
+              { id: 'w_bl_12', en: 'at the moment', ua: 'зараз, наразі', phonetic: '/ət ðə ˈməʊmənt/', subtopic: 'Busy life', example: "He's not here at the moment.", starred: false, span: 2 },
+              { id: 'w_bl_13', en: 'these days', ua: 'останнім часом', phonetic: '/ðiːz deɪz/', subtopic: 'Busy life', example: "These days I'm learning Spanish.", starred: false, span: 2 },
+
+              // --- Інші слова (Урок 2) ---
+              { id: 'w_bl_o1', en: 'carry a lot of folders', ua: 'нести багато папок', phonetic: '/ˈkæri ə lɒt əv ˈfəʊldəz/', subtopic: 'Інші слова', example: "She's carrying a lot of folders.", starred: false, span: 2 },
+              { id: 'w_bl_o2', en: 'hold a cup of coffee', ua: 'тримати чашку кави', phonetic: '/həʊld ə kʌp əv ˈkɒfi/', subtopic: 'Інші слова', example: "She's holding a cup of coffee.", starred: false, span: 2 },
+              { id: 'w_bl_o3', en: 'hold a pen', ua: 'тримати ручку', phonetic: '/həʊld ə pen/', subtopic: 'Інші слова', example: "She's holding a pen.", starred: false, span: 2 }
             ],
             grammarBlocks: [
-              { id: 'g2_form', type: 'pc_form', title: 'Present Continuous: form' },
-              { id: 'g2_when', type: 'pc_when', title: 'Present Continuous: when?' },
-              { id: 'g2_compare', type: 'pc_compare', title: 'Simple or Continuous?' },
-              { id: 'g2_state', type: 'pc_state', title: 'State verbs' }
+              {
+                id: 'g_pc_form',
+                type: 'html',
+                title: 'Present Continuous: form',
+                html: `
+                  <div class="g-section space-y-5">
+                    <div>
+                      <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                        Present Continuous: <span class="g-accent">form</span>
+                      </h3>
+                      <p class="text-sm text-stone-600 mt-1">
+                        <strong class="text-[#0369a1]">am / is / are</strong> + verb + <strong class="text-[#0369a1]">-ing</strong>
+                      </p>
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="w-full min-w-[600px] text-sm border-collapse">
+                        <thead>
+                          <tr class="text-[11px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-200">
+                            <th class="py-2 pr-3 text-left w-14"></th>
+                            <th class="py-2 px-3 text-left">I</th>
+                            <th class="py-2 px-3 text-left">HE · SHE · IT</th>
+                            <th class="py-2 pl-3 text-left">YOU · WE · THEY</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-100">
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-base">+</td>
+                            <td class="py-3 px-3 text-stone-800">I<strong class="text-[#0369a1]">'m working</strong>.</td>
+                            <td class="py-3 px-3 text-stone-800">She<strong class="text-[#0369a1]">'s working</strong>.</td>
+                            <td class="py-3 pl-3 text-stone-800">They<strong class="text-[#0369a1]">'re working</strong>.</td>
+                          </tr>
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-base">−</td>
+                            <td class="py-3 px-3 text-stone-800">I<strong class="text-[#0369a1]">'m not working</strong>.</td>
+                            <td class="py-3 px-3 text-stone-800">She <strong class="text-[#0369a1]">isn't working</strong>.</td>
+                            <td class="py-3 pl-3 text-stone-800">They <strong class="text-[#0369a1]">aren't working</strong>.</td>
+                          </tr>
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-base">?</td>
+                            <td class="py-3 px-3 text-stone-800"><strong class="text-[#0369a1]">Am</strong> I <strong class="text-[#0369a1]">working</strong>?</td>
+                            <td class="py-3 px-3 text-stone-800"><strong class="text-[#0369a1]">Is</strong> she <strong class="text-[#0369a1]">working</strong>?</td>
+                            <td class="py-3 pl-3 text-stone-800"><strong class="text-[#0369a1]">Are</strong> they <strong class="text-[#0369a1]">working</strong>?</td>
+                          </tr>
+                          <tr>
+                            <td class="py-3 pr-3 font-extrabold text-[#0369a1] text-xs">✓ ✕</td>
+                            <td class="py-3 px-3 text-stone-700">Yes, I <strong class="text-[#0369a1]">am</strong>. / No, I<strong class="text-[#0369a1]">'m not</strong>.</td>
+                            <td class="py-3 px-3 text-stone-700">Yes, she <strong class="text-[#0369a1]">is</strong>. / No, she <strong class="text-[#0369a1]">isn't</strong>.</td>
+                            <td class="py-3 pl-3 text-stone-700">Yes, they <strong class="text-[#0369a1]">are</strong>. / No, they <strong class="text-[#0369a1]">aren't</strong>.</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div class="g-strip">
+                      <span class="g-strip-label">-ING</span>
+                      Spelling: make → mak<strong>ing</strong> · sit → sit<strong>ting</strong> · run → run<strong>ning</strong> · lie → <strong>lying</strong> · study → study<strong>ing</strong>
+                    </div>
+                  </div>
+                `
+              },
+              {
+                id: 'g_pc_when',
+                type: 'html',
+                title: 'Present Continuous: when?',
+                html: `
+                  <div class="g-section space-y-5">
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                      Present Continuous: <span class="g-accent">when?</span>
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">01</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Now, at this moment</h4>
+                        <p class="text-xs text-stone-500">An action in progress while we are speaking.</p>
+                        <p class="text-sm text-stone-800 pt-1">Shh! The baby <strong class="text-[#0369a1]">is sleeping</strong>.<br/>I<strong class="text-[#0369a1]">'m writing</strong> this on the train.</p>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">02</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Around now — temporary</h4>
+                        <p class="text-xs text-stone-500">Not exactly this second, but this week / month / these days.</p>
+                        <p class="text-sm text-stone-800 pt-1">I<strong class="text-[#0369a1]">'m learning</strong> Spanish these days.<br/>This week she<strong class="text-[#0369a1]">'s working</strong> late.</p>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">03</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Changing situations</h4>
+                        <p class="text-xs text-stone-500">Things that are developing or changing.</p>
+                        <p class="text-sm text-stone-800 pt-1">Prices <strong class="text-[#0369a1]">are going up</strong>.<br/>Your English <strong class="text-[#0369a1]">is getting</strong> better!</p>
+                      </div>
+                    </div>
+                    <div class="g-strip">
+                      <span class="g-strip-label">SIGNALS</span>
+                      <strong>now · right now · at the moment · today · this week · these days · currently · Look! · Listen!</strong>
+                    </div>
+                  </div>
+                `
+              },
+              {
+                id: 'g_pc_compare',
+                type: 'html',
+                title: 'Simple or Continuous?',
+                html: `
+                  <div class="g-section space-y-5">
+                    <div>
+                      <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                        Simple <span class="g-accent">or</span> Continuous?
+                      </h3>
+                      <p class="text-sm text-stone-500 mt-1">Same verbs — different meaning. Compare:</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-3">
+                        <div>
+                          <h4 class="text-base font-extrabold text-stone-900">Present Simple</h4>
+                          <p class="text-xs text-stone-500">habits · routines · permanent situations · facts</p>
+                        </div>
+                        <div class="divide-y divide-stone-100 text-sm text-stone-800">
+                          <div class="py-2">I <strong class="text-[#0369a1]">work</strong> in an office.</div>
+                          <div class="py-2">She usually <strong class="text-[#0369a1]">drinks</strong> tea.</div>
+                          <div class="py-2">He <strong class="text-[#0369a1]">lives</strong> with his parents.</div>
+                        </div>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-3">
+                        <div>
+                          <h4 class="text-base font-extrabold text-stone-900">Present Continuous</h4>
+                          <p class="text-xs text-stone-500">now · around now · temporary situations</p>
+                        </div>
+                        <div class="divide-y divide-stone-100 text-sm text-stone-800">
+                          <div class="py-2">This week I<strong class="text-[#0369a1]">'m working</strong> from home.</div>
+                          <div class="py-2">Today she<strong class="text-[#0369a1]">'s drinking</strong> coffee.</div>
+                          <div class="py-2">He<strong class="text-[#0369a1]">'s staying</strong> with friends this month.</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="g-strip">
+                      <span class="g-strip-label">TIP</span>
+                      Ask yourself: Is it <strong>always / usually</strong> true? → <strong>Simple</strong>. Is it happening <strong>now</strong> or <strong>just for a while</strong>? → <strong>Continuous</strong>.
+                    </div>
+                  </div>
+                `
+              },
+              {
+                id: 'g_pc_state',
+                type: 'html',
+                title: 'State verbs',
+                html: `
+                  <div class="g-section space-y-5">
+                    <div>
+                      <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+                        State <span class="g-accent">verbs</span>
+                      </h3>
+                      <p class="text-sm text-stone-600 mt-1">
+                        Some verbs describe <strong class="text-[#0369a1]">states</strong>, not actions. They normally stay in the <strong class="text-[#0369a1]">Simple</strong> form — even right now.
+                      </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">01</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Feelings</h4>
+                        <p class="text-xs text-stone-500">We don't usually use them in the continuous.</p>
+                        <p class="text-sm font-semibold text-stone-800 pt-1">like · love · hate · want · need · prefer</p>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">02</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Thinking</h4>
+                        <p class="text-xs text-stone-500">They describe states, not actions.</p>
+                        <p class="text-sm font-semibold text-stone-800 pt-1">know · understand · believe · remember · mean</p>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">03</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Have & think</h4>
+                        <p class="text-xs text-stone-500">Two meanings — two forms!</p>
+                        <p class="text-sm text-stone-800 pt-1">
+                          I <strong class="text-[#0369a1]">have</strong> a car. / I<strong class="text-[#0369a1]">'m having</strong> lunch.<br/>
+                          I <strong class="text-[#0369a1]">think</strong> it's great. / I<strong class="text-[#0369a1]">'m thinking</strong> about it.
+                        </p>
+                      </div>
+                      <div class="p-4 rounded-2xl border border-stone-200 bg-white space-y-2">
+                        <span class="text-xs font-extrabold text-[#0369a1]">04</span>
+                        <h4 class="text-base font-extrabold text-stone-900">Senses & possession</h4>
+                        <p class="text-xs text-stone-500">State verbs for taste and belonging.</p>
+                        <p class="text-sm font-semibold text-[#0369a1] pt-1">taste · belong</p>
+                      </div>
+                    </div>
+                    <div class="g-strip">
+                      <span class="g-strip-label">UA</span>
+                      Говоримо <strong>I know</strong> (а не I'm knowing), <strong>I need help</strong> (а не I'm needing), навіть якщо мова про «зараз».
+                    </div>
+                  </div>
+                `
+              }
             ]
           }
         ]
@@ -489,470 +659,270 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.lessons)) return parsed;
         }
-      } catch (e) {
-        console.warn('Could not load state:', e);
-      }
-      return createInitialData();
+      } catch (e) {}
+      return getDefaultState();
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Could not save state:', e);
-      }
+      } catch (e) {}
     }
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0');
-      el.classList.add('opacity-100');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        el.classList.remove('opacity-100');
-        el.classList.add('opacity-0');
-      }, 2200);
-    }
-
-    function getActiveLesson() {
-      const levelLessons = state.lessons.filter(l => l.level === state.activeLevel);
-      let found = levelLessons.find(l => l.id === state.activeLessonId);
-      if (!found && levelLessons.length > 0) {
-        found = levelLessons[0];
-        state.activeLessonId = found.id;
-      }
-      return found || null;
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    // Render grammar blueprint templates (Blue palette, exact text from user slides)
-    function renderGrammarBlock(block) {
-      switch (block.type) {
-        case 'ps_when':
-          return `
-            <section class="g-section">
-              <h2 class="g-title">Present Simple: <span class="g-accent">when?</span></h2>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="g-card">
-                  <div class="g-num">01</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Habits &amp; routines</h3>
-                  <p class="text-sm text-stone-500 mb-4 leading-relaxed">Things we do regularly — every day, every week, on Mondays.</p>
-                  <p class="text-sm font-semibold text-stone-900">I <span class="g-hl">get up</span> at seven.</p>
-                  <p class="text-sm font-semibold text-stone-900">She <span class="g-hl">goes</span> for a run every morning.</p>
-                </div>
-                <div class="g-card">
-                  <div class="g-num">02</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Facts &amp; permanent situations</h3>
-                  <p class="text-sm text-stone-500 mb-4 leading-relaxed">Things that are true for a long time, or always.</p>
-                  <p class="text-sm font-semibold text-stone-900">I <span class="g-hl">live</span> in Kharkiv.</p>
-                  <p class="text-sm font-semibold text-stone-900">Nurses <span class="g-hl">work</span> in hospitals.</p>
-                </div>
-                <div class="g-card">
-                  <div class="g-num">03</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Timetables</h3>
-                  <p class="text-sm text-stone-500 mb-4 leading-relaxed">Times of trains, films, lessons, shops.</p>
-                  <p class="text-sm font-semibold text-stone-900">The shop <span class="g-hl">closes</span> at 9 p.m.</p>
-                  <p class="text-sm font-semibold text-stone-900">Her shift <span class="g-hl">starts</span> at 7:30.</p>
-                </div>
-              </div>
-              <div class="g-strip">
-                <span class="g-tag">TIME</span>
-                Time words: <strong>every</strong> day / week · <strong>on</strong> Mondays · <strong>at</strong> weekends · <strong>in</strong> the morning · <strong>once / twice / three times</strong> a week
-              </div>
-            </section>
-          `;
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
-        case 'ps_form':
-          return `
-            <section class="g-section">
-              <h2 class="g-title">Present Simple: <span class="g-accent">form</span></h2>
-              <div class="g-table-row !border-t-0 text-[11px] font-bold tracking-wider uppercase text-stone-500 pb-1">
-                <div></div>
-                <div>I · YOU · WE · THEY</div>
-                <div class="hidden sm:block">HE · SHE · IT</div>
-              </div>
-              <div class="g-table-row">
-                <div class="font-extrabold text-lg text-sky-700 text-center">+</div>
-                <div>I <span class="g-hl">work</span> from home.</div>
-                <div>She <span class="g-hl">works</span> from home.</div>
-              </div>
-              <div class="g-table-row">
-                <div class="font-extrabold text-lg text-sky-700 text-center">−</div>
-                <div>I <span class="g-hl">don’t</span> (do not) <span class="g-hl">work</span>.</div>
-                <div>She <span class="g-hl">doesn’t</span> (does not) <span class="g-hl">work</span>.</div>
-              </div>
-              <div class="g-table-row">
-                <div class="font-extrabold text-lg text-sky-700 text-center">?</div>
-                <div><span class="g-hl">Do</span> you <span class="g-hl">work</span> from home?</div>
-                <div><span class="g-hl">Does</span> she <span class="g-hl">work</span> from home?</div>
-              </div>
-              <div class="g-table-row">
-                <div class="font-extrabold text-sm text-sky-700 text-center">✓ ✗</div>
-                <div>Yes, I <span class="g-hl">do</span>. / No, I <span class="g-hl">don’t</span>.</div>
-                <div>Yes, she <span class="g-hl">does</span>. / No, she <span class="g-hl">doesn’t</span>.</div>
-              </div>
-              <div class="g-strip">
-                <span class="g-tag">RULE</span>
-                Після <strong>does / doesn’t</strong> дієслово повертається до базової форми — без <strong>-s</strong>: Does she <strong>work</strong>? ✓ &nbsp; Does she works? ✗
-              </div>
-            </section>
-          `;
-
-        case 'ps_spelling':
-          return `
-            <section class="g-section">
-              <h2 class="g-title !mb-1">He, she, it: <span class="g-accent">+ s</span></h2>
-              <p class="text-sm text-stone-500 mb-5">Spelling and pronunciation. Listen to me and repeat.</p>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="flex flex-col gap-3">
-                  <div class="g-card-tint flex-1">
-                    <div class="font-extrabold text-lg text-stone-900 mb-0.5">+ s</div>
-                    <div class="text-xs text-stone-500 mb-3">most verbs</div>
-                    <div class="space-y-1 text-sm font-medium text-stone-900">
-                      <div>work → work<span class="g-hl">s</span></div>
-                      <div>play → play<span class="g-hl">s</span></div>
-                      <div>read → read<span class="g-hl">s</span></div>
-                    </div>
-                  </div>
-                  <div class="g-card !py-3">
-                    <div class="text-xs font-bold text-sky-700 mb-1">/s/</div>
-                    <div class="text-sm font-medium text-stone-800">works · cooks · gets · sleeps</div>
-                  </div>
-                </div>
-                <div class="flex flex-col gap-3">
-                  <div class="g-card-tint flex-1">
-                    <div class="font-extrabold text-lg text-stone-900 mb-0.5">+ es</div>
-                    <div class="text-xs text-stone-500 mb-3">after -s, -sh, -ch, -x, -o</div>
-                    <div class="space-y-1 text-sm font-medium text-stone-900">
-                      <div>watch → watch<span class="g-hl">es</span></div>
-                      <div>finish → finish<span class="g-hl">es</span></div>
-                      <div>go → go<span class="g-hl">es</span> · do → do<span class="g-hl">es</span></div>
-                    </div>
-                  </div>
-                  <div class="g-card !py-3">
-                    <div class="text-xs font-bold text-sky-700 mb-1">/z/</div>
-                    <div class="text-sm font-medium text-stone-800">plays · goes · reads · lives</div>
-                  </div>
-                </div>
-                <div class="flex flex-col gap-3">
-                  <div class="g-card-tint flex-1">
-                    <div class="font-extrabold text-lg text-stone-900 mb-0.5">-y → -ies</div>
-                    <div class="text-xs text-stone-500 mb-3">consonant + y</div>
-                    <div class="space-y-1 text-sm font-medium text-stone-900">
-                      <div>study → stud<span class="g-hl">ies</span></div>
-                      <div>try → tr<span class="g-hl">ies</span></div>
-                      <div class="text-stone-400">but: play → plays</div>
-                      <div>have → <span class="g-hl">has</span></div>
-                    </div>
-                  </div>
-                  <div class="g-card !py-3">
-                    <div class="text-xs font-bold text-sky-700 mb-1">/ɪz/</div>
-                    <div class="text-sm font-medium text-stone-800">watches · finishes · relaxes</div>
-                  </div>
-                </div>
-              </div>
-            </section>
-          `;
-
-        case 'ps_often':
-          const bars = [
-            { label: 'always', pct: 100 },
-            { label: 'usually', pct: 90 },
-            { label: 'often', pct: 70 },
-            { label: 'sometimes', pct: 50 },
-            { label: 'hardly ever', pct: 5 },
-            { label: 'never', pct: 1 }
-          ];
-          return `
-            <section class="g-section">
-              <h2 class="g-title">How <span class="g-accent">often?</span></h2>
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-                <div class="lg:col-span-7 space-y-4">
-                  ${bars.map(b => `
-                    <div class="flex items-center gap-4">
-                      <div class="w-28 text-sm sm:text-base font-bold text-stone-900 shrink-0">${b.label}</div>
-                      <div class="g-bar-track">
-                        <div class="g-bar-fill" style="width:${b.pct}%"></div>
-                      </div>
-                      <div class="w-11 text-right text-xs font-semibold text-stone-500 shrink-0">${b.label === 'never' ? '0%' : b.pct + '%'}</div>
-                    </div>
-                  `).join('')}
-                </div>
-                <div class="lg:col-span-5 space-y-3">
-                  <div class="g-card-tint !py-4">
-                    <h3 class="font-bold text-base text-stone-900 mb-1.5">Before the main verb</h3>
-                    <p class="text-sm text-stone-800">She <span class="g-hl">never</span> uses an alarm clock.</p>
-                    <p class="text-sm text-stone-800">He <span class="g-hl">often</span> works until 2 a.m.</p>
-                  </div>
-                  <div class="g-card-tint !py-4">
-                    <h3 class="font-bold text-base text-stone-900 mb-1.5">After the verb <span class="font-serif-display italic font-semibold">be</span></h3>
-                    <p class="text-sm text-stone-800">I’m <span class="g-hl">always</span> tired in the evening.</p>
-                    <p class="text-sm text-stone-800">Tom is <span class="g-hl">hardly ever</span> at the gym.</p>
-                  </div>
-                  <div class="g-card !py-4">
-                    <h3 class="font-bold text-base text-stone-900 mb-1.5">Ask: How often...?</h3>
-                    <p class="text-sm text-stone-800">How often do you go to the gym?</p>
-                    <p class="text-sm text-stone-700">— Twice a week. / Every day.</p>
-                  </div>
-                </div>
-              </div>
-            </section>
-          `;
-
-        case 'pc_form':
-          return `
-            <section class="g-section">
-              <h2 class="g-title !mb-1">Present Continuous: <span class="g-accent">form</span></h2>
-              <p class="text-sm text-stone-600 mb-5"><span class="g-hl">am / is / are</span> + verb + <span class="g-hl">-ing</span></p>
-              <div class="g-table-row-3col !border-t-0 text-[11px] font-bold tracking-wider uppercase text-stone-500 pb-1">
-                <div></div>
-                <div>I</div>
-                <div class="hidden sm:block">HE · SHE · IT</div>
-                <div class="hidden sm:block">YOU · WE · THEY</div>
-              </div>
-              <div class="g-table-row-3col">
-                <div class="font-extrabold text-lg text-sky-700 text-center">+</div>
-                <div>I<span class="g-hl">’m working</span>.</div>
-                <div>She<span class="g-hl">’s working</span>.</div>
-                <div>They<span class="g-hl">’re working</span>.</div>
-              </div>
-              <div class="g-table-row-3col">
-                <div class="font-extrabold text-lg text-sky-700 text-center">−</div>
-                <div>I<span class="g-hl">’m not working</span>.</div>
-                <div>She <span class="g-hl">isn’t working</span>.</div>
-                <div>They <span class="g-hl">aren’t working</span>.</div>
-              </div>
-              <div class="g-table-row-3col">
-                <div class="font-extrabold text-lg text-sky-700 text-center">?</div>
-                <div><span class="g-hl">Am</span> I <span class="g-hl">working</span>?</div>
-                <div><span class="g-hl">Is</span> she <span class="g-hl">working</span>?</div>
-                <div><span class="g-hl">Are</span> they <span class="g-hl">working</span>?</div>
-              </div>
-              <div class="g-table-row-3col">
-                <div class="font-extrabold text-sm text-sky-700 text-center">✓ ✗</div>
-                <div>Yes, I <span class="g-hl">am</span>. / No, I<span class="g-hl">’m not</span>.</div>
-                <div>Yes, she <span class="g-hl">is</span>. / No, she <span class="g-hl">isn’t</span>.</div>
-                <div>Yes, they <span class="g-hl">are</span>. / No, they <span class="g-hl">aren’t</span>.</div>
-              </div>
-              <div class="g-strip">
-                <span class="g-tag">-ING</span>
-                Spelling: make → mak<strong>ing</strong> · sit → sit<strong>ting</strong> · run → run<strong>ning</strong> · lie → <strong>lying</strong> · study → study<strong>ing</strong>
-              </div>
-            </section>
-          `;
-
-        case 'pc_when':
-          return `
-            <section class="g-section">
-              <h2 class="g-title">Present Continuous: <span class="g-accent">when?</span></h2>
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="g-card">
-                  <div class="g-num">01</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Now, at this moment</h3>
-                  <p class="text-sm text-stone-500 mb-4 leading-relaxed">An action in progress while we are speaking.</p>
-                  <p class="text-sm font-semibold text-stone-900">Shh! The baby <span class="g-hl">is sleeping</span>.</p>
-                  <p class="text-sm font-semibold text-stone-900">I<span class="g-hl">’m writing</span> this on the train.</p>
-                </div>
-                <div class="g-card">
-                  <div class="g-num">02</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Around now — temporary</h3>
-                  <p class="text-sm text-stone-500 mb-4 leading-relaxed">Not exactly this second, but this week / month / these days.</p>
-                  <p class="text-sm font-semibold text-stone-900">I<span class="g-hl">’m learning</span> Spanish these days.</p>
-                  <p class="text-sm font-semibold text-stone-900">This week she<span class="g-hl">’s working</span> late.</p>
-                </div>
-                <div class="g-card">
-                  <div class="g-num">03</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Changing situations</h3>
-                  <p class="text-sm text-stone-500 mb-4 leading-relaxed">Things that are developing or changing.</p>
-                  <p class="text-sm font-semibold text-stone-900">Prices <span class="g-hl">are going up</span>.</p>
-                  <p class="text-sm font-semibold text-stone-900">Your English <span class="g-hl">is getting</span> better!</p>
-                </div>
-              </div>
-              <div class="g-strip">
-                <span class="g-tag">SIGNALS</span>
-                <strong>now · right now · at the moment · today · this week · these days · currently · Look! · Listen!</strong>
-              </div>
-            </section>
-          `;
-
-        case 'pc_compare':
-          return `
-            <section class="g-section">
-              <h2 class="g-title !mb-1">Simple <span class="g-accent">or</span> Continuous?</h2>
-              <p class="text-sm text-stone-500 mb-5">Same verbs — different meaning. Compare with me:</p>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="g-card">
-                  <h3 class="font-bold text-lg text-stone-900">Present Simple</h3>
-                  <p class="text-xs text-stone-500 mb-3">habits · routines · permanent situations · facts</p>
-                  <div class="divide-y divide-stone-100 text-sm text-stone-800">
-                    <div class="py-2.5">I <span class="g-hl">work</span> in an office.</div>
-                    <div class="py-2.5">She usually <span class="g-hl">drinks</span> tea.</div>
-                    <div class="py-2.5">He <span class="g-hl">lives</span> with his parents.</div>
-                  </div>
-                </div>
-                <div class="g-card">
-                  <h3 class="font-bold text-lg text-stone-900">Present Continuous</h3>
-                  <p class="text-xs text-stone-500 mb-3">now · around now · temporary situations</p>
-                  <div class="divide-y divide-stone-100 text-sm text-stone-800">
-                    <div class="py-2.5">This week I<span class="g-hl">’m working</span> from home.</div>
-                    <div class="py-2.5">Today she<span class="g-hl">’s drinking</span> coffee.</div>
-                    <div class="py-2.5">He<span class="g-hl">’s staying</span> with friends this month.</div>
-                  </div>
-                </div>
-              </div>
-              <div class="g-strip">
-                <span class="g-tag">TIP</span>
-                Ask yourself: Is it <strong>always / usually</strong> true? → <strong>Simple</strong>. Is it happening <strong>now</strong> or <strong>just for a while</strong>? → <strong>Continuous</strong>.
-              </div>
-            </section>
-          `;
-
-        case 'pc_state':
-          return `
-            <section class="g-section">
-              <h2 class="g-title !mb-1">State <span class="g-accent">verbs</span></h2>
-              <p class="text-sm text-stone-600 mb-5">Some verbs describe <span class="g-hl">states</span>, not actions. They normally stay in the <span class="g-hl">Simple</span> form — even right now.</p>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="g-card">
-                  <div class="g-num">01</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Feelings</h3>
-                  <p class="text-sm text-stone-500 mb-3">We don’t usually use them in the continuous.</p>
-                  <p class="text-sm font-semibold text-stone-900 leading-relaxed">like · love · hate · want · need · prefer</p>
-                </div>
-                <div class="g-card">
-                  <div class="g-num">02</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Thinking</h3>
-                  <p class="text-sm text-stone-500 mb-3">They describe states, not actions.</p>
-                  <p class="text-sm font-semibold text-stone-900 leading-relaxed">know · understand · believe · remember · mean</p>
-                </div>
-                <div class="g-card">
-                  <div class="g-num">03</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Have &amp; think</h3>
-                  <p class="text-sm text-stone-500 mb-3">Two meanings — two forms!</p>
-                  <p class="text-sm font-semibold text-stone-900">I <span class="g-hl">have</span> a car. / I<span class="g-hl">’m having</span> lunch.</p>
-                  <p class="text-sm font-semibold text-stone-900 mt-1">I <span class="g-hl">think</span> it’s great. / I<span class="g-hl">’m thinking</span> about it.</p>
-                </div>
-                <div class="g-card">
-                  <div class="g-num">04</div>
-                  <h3 class="font-bold text-lg text-stone-900 mb-1.5">Senses &amp; possession</h3>
-                  <p class="text-sm text-stone-500 mb-3">Other common state verbs.</p>
-                  <p class="text-sm font-semibold text-stone-900 leading-relaxed"><span class="g-hl">taste</span> · <span class="g-hl">belong</span></p>
-                </div>
-              </div>
-              <div class="g-strip">
-                <span class="g-tag">UA</span>
-                Говоримо <strong>I know</strong> <span class="text-stone-400">(а не I’m knowing)</span>, <strong>I need help</strong> <span class="text-stone-400">(а не I’m needing)</span>, навіть якщо мова про «зараз».
-              </div>
-            </section>
-          `;
-
-        default:
-          return `
-            <section class="g-section">
-              <h2 class="g-title">${escapeHtml(block.title || 'Grammar rule')}</h2>
-              <p class="text-sm text-stone-700 whitespace-pre-line">${escapeHtml(block.body || '')}</p>
-            </section>
-          `;
-      }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
     }
 
-    function renderLevelTabs() {
-      const container = document.getElementById('levelTabs');
-      container.innerHTML = LEVELS.map(lvl => {
-        const active = lvl === state.activeLevel;
+    function renderLevels() {
+      const bar = document.getElementById('levelBar');
+      bar.innerHTML = LEVELS.map(lvl => {
+        const isActive = state.activeLevel === lvl;
         return `
-          <button onclick="selectLevel('${lvl}')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition ${
-            active
-              ? 'bg-[#ffedd5] border-[#fdba74] text-[#9a3412]'
-              : 'bg-white border-stone-300 text-stone-600 hover:bg-stone-50'
-          }">${lvl}</button>
+          <button onclick="selectLevel('${lvl}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold transition ${
+            isActive
+              ? 'bg-[#ffedd5] border-[#fdba74] text-[#9a3412] shadow-sm'
+              : 'bg-[#fffdf9] border-[#e0d6c6] text-stone-600 hover:bg-white'
+          }">
+            ${lvl}
+          </button>
         `;
       }).join('');
     }
 
     function renderSidebar() {
-      const list = document.getElementById('lessonList');
+      const list = document.getElementById('sidebarList');
       const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const levelLessons = state.lessons.filter(l => l.level === state.activeLevel);
 
-      const totalWords = state.lessons.reduce((sum, l) => sum + (l.words ? l.words.length : 0), 0);
-      document.getElementById('sidebarStats').textContent = `Усього: ${totalWords} слів`;
+      // GLOSSARY SIDEBAR: unique vocabulary subtopics across ALL levels
+      if (state.mode === 'glossary') {
+        const levelWordCount = state.lessons
+          .filter(l => l.level === state.activeLevel)
+          .reduce((sum, l) => sum + (l.words ? l.words.length : 0), 0);
 
-      if (levelLessons.length === 0) {
-        list.innerHTML = `<div class="p-4 text-center text-xs text-stone-500 bg-white rounded-xl border border-stone-200">На рівні ${state.activeLevel} ще немає уроків.</div>`;
+        const topicMap = new Map();
+        state.lessons.forEach(l => {
+          (l.words || []).forEach(w => {
+            const t = w.subtopic || l.title || 'Інші слова';
+            topicMap.set(t, (topicMap.get(t) || 0) + 1);
+          });
+        });
+
+        const topics = Array.from(topicMap.entries())
+          .filter(([name]) => !query || name.toLowerCase().includes(query));
+
+        const allLevelActive = !state.activeGlossaryTopic;
+        let html = `
+          <button onclick="selectGlossaryTopic(null)" class="w-full text-left px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 transition ${
+            allLevelActive
+              ? 'bg-white border-stone-300 shadow-sm text-stone-900'
+              : 'bg-[#fbf8f2] border-[#e7dfd1] text-stone-700 hover:bg-white'
+          }">
+            <span class="text-sm font-bold truncate">Усі слова рівня ${state.activeLevel}</span>
+            <span class="text-[11px] font-semibold text-stone-400 shrink-0">${levelWordCount}</span>
+          </button>
+          <div class="pt-2 pb-1 px-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">
+            Теми усіх рівнів
+          </div>
+        `;
+
+        if (topics.length === 0) {
+          html += `<div class="p-4 text-center text-xs text-stone-500 bg-white rounded-xl border border-stone-200">Тем не знайдено.</div>`;
+        } else {
+          html += topics.map(([topic, count]) => {
+            const isActive = state.activeGlossaryTopic === topic;
+            const safeTopic = escapeHtml(topic).replace(/'/g, "\\'");
+            return `
+              <button onclick="selectGlossaryTopic('${safeTopic}')" class="w-full text-left px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 transition ${
+                isActive
+                  ? 'bg-[#fce7f3] border-[#fbcfe8] text-[#9f1239] shadow-sm'
+                  : 'bg-[#fbf8f2] border-[#e7dfd1] text-stone-800 hover:bg-white'
+              }">
+                <span class="text-sm font-semibold truncate flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${isActive ? 'bg-[#9f1239]' : 'bg-stone-300'} shrink-0"></span>
+                  ${escapeHtml(topic)}
+                </span>
+                <span class="text-[11px] font-semibold ${isActive ? 'text-[#9f1239]' : 'text-stone-400'} shrink-0">${count}</span>
+              </button>
+            `;
+          }).join('');
+        }
+
+        list.innerHTML = html;
         return;
       }
 
-      list.innerHTML = levelLessons
-        .filter(l => {
-          if (!query) return true;
-          return l.title.toLowerCase().includes(query) ||
-            (l.grammarTitle || '').toLowerCase().includes(query) ||
-            (l.words || []).some(w => w.en.toLowerCase().includes(query) || w.ua.toLowerCase().includes(query));
-        })
-        .map(l => {
-          const isActive = l.id === state.activeLessonId && state.mode === 'lessons';
-          const wordCount = (l.words || []).length;
-          const grammarCount = (l.grammarBlocks || []).length;
-          return `
-            <div class="rounded-2xl border transition ${isActive ? 'bg-white border-stone-300 shadow-sm' : 'bg-[#fbf8f2] border-[#e7dfd1] hover:bg-white'}">
-              <button onclick="selectLesson('${l.id}')" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2">
-                <span class="text-sm font-bold text-stone-900 truncate">${l.number}. ${escapeHtml(l.title)}${l.grammarTitle ? ' | ' + escapeHtml(l.grammarTitle) : ''}</span>
-                <span class="text-[11px] font-semibold text-stone-400 shrink-0">${wordCount}</span>
+      // GRAMMAR GLOSSARY SIDEBAR: unique grammar topics across ALL levels
+      if (state.mode === 'grammar_glossary') {
+        const levelGrammarCount = state.lessons
+          .filter(l => l.level === state.activeLevel)
+          .reduce((sum, l) => sum + (l.grammarBlocks ? l.grammarBlocks.length : 0), 0);
+
+        const topicMap = new Map();
+        state.lessons.forEach(l => {
+          const gTopic = l.grammarTitle || 'Grammar';
+          const count = (l.grammarBlocks || []).length;
+          if (count > 0) {
+            topicMap.set(gTopic, (topicMap.get(gTopic) || 0) + count);
+          }
+        });
+
+        const topics = Array.from(topicMap.entries())
+          .filter(([name]) => !query || name.toLowerCase().includes(query));
+
+        const allLevelActive = !state.activeGrammarGlossaryTopic;
+        let html = `
+          <button onclick="selectGrammarGlossaryTopic(null)" class="w-full text-left px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 transition ${
+            allLevelActive
+              ? 'bg-white border-stone-300 shadow-sm text-stone-900'
+              : 'bg-[#fbf8f2] border-[#e7dfd1] text-stone-700 hover:bg-white'
+          }">
+            <span class="text-sm font-bold truncate">Уся граматика рівня ${state.activeLevel}</span>
+            <span class="text-[11px] font-semibold text-stone-400 shrink-0">${levelGrammarCount}</span>
+          </button>
+          <div class="pt-2 pb-1 px-1 text-[11px] font-bold uppercase tracking-wider text-stone-400">
+            Теми усіх рівнів
+          </div>
+        `;
+
+        if (topics.length === 0) {
+          html += `<div class="p-4 text-center text-xs text-stone-500 bg-white rounded-xl border border-stone-200">Тем не знайдено.</div>`;
+        } else {
+          html += topics.map(([topic, count]) => {
+            const isActive = state.activeGrammarGlossaryTopic === topic;
+            const safeTopic = escapeHtml(topic).replace(/'/g, "\\'");
+            return `
+              <button onclick="selectGrammarGlossaryTopic('${safeTopic}')" class="w-full text-left px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-2 transition ${
+                isActive
+                  ? 'bg-[#e0f2fe] border-[#bae6fd] text-[#0369a1] shadow-sm'
+                  : 'bg-[#fbf8f2] border-[#e7dfd1] text-stone-800 hover:bg-white'
+              }">
+                <span class="text-sm font-semibold truncate flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full ${isActive ? 'bg-[#0369a1]' : 'bg-stone-300'} shrink-0"></span>
+                  ${escapeHtml(topic)}
+                </span>
+                <span class="text-[11px] font-semibold ${isActive ? 'text-[#0369a1]' : 'text-stone-400'} shrink-0">${count}</span>
               </button>
-              ${isActive ? `
-                <div class="px-2.5 pb-2.5 space-y-1">
-                  <button onclick="selectSection('vocab')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                    state.activeSection === 'vocab' ? 'bg-[#ffe4e6] text-[#9f1239]' : 'text-stone-600 hover:bg-stone-100'
-                  }">
-                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#9f1239]"></span>${escapeHtml(l.title)}</span>
-                    <span>${wordCount}</span>
-                  </button>
-                  <button onclick="selectSection('grammar')" class="w-full flex items-center justify-between px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                    state.activeSection === 'grammar' ? 'bg-[#e0f2fe] text-[#0369a1]' : 'text-stone-600 hover:bg-stone-100'
-                  }">
-                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#0369a1]"></span>${escapeHtml(l.grammarTitle || 'Grammar')}</span>
-                    <span>${grammarCount}</span>
-                  </button>
-                </div>
-              ` : ''}
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
+
+        list.innerHTML = html;
+        return;
+      }
+
+      // LESSONS SIDEBAR
+      const levelLessons = state.lessons.filter(l => l.level === state.activeLevel);
+      const filtered = levelLessons.filter(l => {
+        if (!query) return true;
+        if (`${l.number}. ${l.title} ${l.grammarTitle}`.toLowerCase().includes(query)) return true;
+        return (l.words || []).some(w => w.en.toLowerCase().includes(query) || w.ua.toLowerCase().includes(query));
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="p-4 text-center text-xs text-stone-500 bg-white rounded-2xl border border-[#e7dfd1]">У цьому рівні ще немає уроків.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(l => {
+        const isActive = state.activeLessonId === l.id;
+        const wordCount = (l.words || []).length;
+        const gCount = (l.grammarBlocks || []).length;
+        return `
+          <div class="rounded-2xl border overflow-hidden transition ${
+            isActive ? 'bg-white border-stone-300 shadow-sm' : 'bg-[#fbf8f2] border-[#e7dfd1] hover:bg-white'
+          }">
+            <button onclick="selectLesson('${l.id}')" class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-stone-900 truncate">${l.number}. ${escapeHtml(l.title)} | ${escapeHtml(l.grammarTitle || 'Grammar')}</span>
+              <span class="text-[11px] font-semibold text-stone-400 shrink-0">${wordCount}</span>
+            </button>
+            ${isActive ? `
+              <div class="px-2.5 pb-2.5 space-y-1">
+                <button onclick="selectLessonSection('${l.id}', 'vocab')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
+                  state.activeSection === 'vocab' ? 'bg-[#fce7f3] text-[#9f1239]' : 'text-stone-600 hover:bg-stone-50'
+                }">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#9f1239]"></span>${escapeHtml(l.title)}</span>
+                  <span>${wordCount}</span>
+                </button>
+                <button onclick="selectLessonSection('${l.id}', 'grammar')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center justify-between transition ${
+                  state.activeSection === 'grammar' ? 'bg-[#e0f2fe] text-[#0369a1]' : 'text-stone-600 hover:bg-stone-50'
+                }">
+                  <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-[#0369a1]"></span>${escapeHtml(l.grammarTitle || 'Grammar')}</span>
+                  <span>${gCount}</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
     }
 
-    function renderWordCard(word, lessonId) {
-      const spanClass = word.span === 6 ? 'span-6' : word.span === 4 ? 'span-4' : 'span-3';
+    function renderWordCard(w, lessonId, showMeta = false) {
+      const spanClass = w.span === 3 ? 'md:col-span-3' : 'md:col-span-2';
+      const cardBg = w.starred
+        ? 'bg-[#9f1239] border-[#be123c] text-white'
+        : 'bg-[#1c1b19] border-[#2e2c28] text-stone-100';
+      const subText = w.starred ? 'text-rose-100' : 'text-stone-300';
+      const phonText = w.starred ? 'text-rose-200/90' : 'text-stone-400';
+      const exText = w.starred ? 'text-rose-50/95' : 'text-stone-300';
+
       return `
-        <article class="vocab-card ${word.starred ? 'is-starred' : ''} ${spanClass}" data-word-id="${word.id}">
+        <div class="${spanClass} h-full rounded-2xl border p-4 flex flex-col justify-between gap-3 transition hover:shadow-md ${cardBg}">
           <div>
-            <div class="flex items-start justify-between gap-2 mb-2">
-              <h4 class="text-lg sm:text-xl font-bold leading-snug tracking-tight">${escapeHtml(word.en)}</h4>
-              <div class="flex items-center gap-1 shrink-0">
-                <button onclick="toggleStar('${lessonId}', '${word.id}')" title="Позначити складним" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition text-base">
-                  ${word.starred ? '<span class="text-amber-300">★</span>' : '<span class="text-zinc-400">☆</span>'}
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-base font-bold leading-snug">${escapeHtml(w.en)}</div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleStar('${lessonId}', '${w.id}')" title="Позначити як складне" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm transition ${
+                  w.starred ? 'text-amber-300 bg-white/15 hover:bg-white/25' : 'text-stone-400 hover:text-amber-300 hover:bg-white/10'
+                }">
+                  ${w.starred ? '★' : '☆'}
                 </button>
-                <button onclick="deleteWord('${lessonId}', '${word.id}')" title="Видалити слово" class="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/15 transition text-zinc-400 hover:text-rose-200 text-sm">
+                <button onclick="deleteWord('${lessonId}', '${w.id}')" title="Видалити слово" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs transition ${
+                  w.starred ? 'text-rose-200 hover:bg-white/15' : 'text-stone-500 hover:text-rose-300 hover:bg-white/10'
+                }">
                   ✕
                 </button>
               </div>
             </div>
-            <div class="card-ua text-sm font-medium mb-1" onclick="this.classList.toggle('card-revealed')">${escapeHtml(word.ua)}</div>
-            ${word.phonetic ? `<div class="card-phonetic text-xs">/${escapeHtml(word.phonetic)}/</div>` : ''}
-          </div>
-          ${word.example ? `
-            <div>
-              <div class="card-divider"></div>
-              <p class="card-example" onclick="this.classList.toggle('card-revealed')">• ${escapeHtml(word.example)}</p>
+            <div class="mt-1.5 text-sm ${subText} ${state.hideTranslation ? 'blur-sm hover:blur-none select-none cursor-pointer transition' : ''}">
+              ${escapeHtml(w.ua)}
             </div>
-          ` : ''}
-        </article>
+            ${w.phonetic ? `<div class="mt-0.5 text-xs ${phonText}">${escapeHtml(w.phonetic)}</div>` : ''}
+          </div>
+          <div class="space-y-1.5 pt-1 border-t ${w.starred ? 'border-white/20' : 'border-white/10'}">
+            ${w.example ? `<div class="text-xs leading-relaxed ${exText}">• ${escapeHtml(w.example)}</div>` : ''}
+            ${showMeta ? `<div class="text-[10px] font-semibold uppercase tracking-wider opacity-70">${escapeHtml(w.lessonLevel || '')} · ${escapeHtml(w.subtopic || '')}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGrammarBlock(b) {
+      if (b.type === 'html' && b.html) return b.html;
+      return `
+        <div class="g-section space-y-2">
+          <h3 class="text-xl font-extrabold text-stone-900">${escapeHtml(b.title)}</h3>
+          <div class="text-sm text-stone-700 whitespace-pre-line leading-relaxed">${escapeHtml(b.body || '')}</div>
+        </div>
       `;
     }
 
@@ -960,28 +930,34 @@
       const main = document.getElementById('mainContent');
       const modeLessonsBtn = document.getElementById('modeLessonsBtn');
       const modeGlossaryBtn = document.getElementById('modeGlossaryBtn');
+      const modeGrammarGlossaryBtn = document.getElementById('modeGrammarGlossaryBtn');
 
-      if (state.mode === 'lessons') {
-        modeLessonsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-stone-900 shadow-sm transition';
-        modeGlossaryBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition';
-      } else {
-        modeGlossaryBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-stone-900 shadow-sm transition';
-        modeLessonsBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition';
-      }
+      const activeTabCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-stone-900 shadow-sm transition';
+      const inactiveTabCls = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-stone-600 hover:text-stone-900 transition';
+
+      modeLessonsBtn.className = state.mode === 'lessons' ? activeTabCls : inactiveTabCls;
+      modeGlossaryBtn.className = state.mode === 'glossary' ? activeTabCls : inactiveTabCls;
+      modeGrammarGlossaryBtn.className = state.mode === 'grammar_glossary' ? activeTabCls : inactiveTabCls;
 
       const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
-      // GLOSSARY MODE
-      if (state.mode === 'glossary') {
-        const allWords = [];
-        state.lessons
-          .filter(l => l.level === state.activeLevel)
-          .forEach(l => (l.words || []).forEach(w => allWords.push({ ...w, lessonId: l.id, lessonTitle: `${l.number}. ${l.title}` })));
+      // GRAMMAR GLOSSARY MODE
+      if (state.mode === 'grammar_glossary') {
+        const isTopicMode = Boolean(state.activeGrammarGlossaryTopic);
+        const allBlocks = [];
 
-        const filtered = allWords.filter(w => {
-          if (state.onlyStarred && !w.starred) return false;
+        state.lessons.forEach(l => {
+          const gTopic = l.grammarTitle || 'Grammar';
+          if (!isTopicMode && l.level !== state.activeLevel) return;
+          if (isTopicMode && gTopic !== state.activeGrammarGlossaryTopic) return;
+          (l.grammarBlocks || []).forEach(b => {
+            allBlocks.push({ ...b, lessonLevel: l.level, lessonTitle: `${l.number}. ${l.title}`, grammarTitle: gTopic });
+          });
+        });
+
+        const filtered = allBlocks.filter(b => {
           if (!query) return true;
-          return w.en.toLowerCase().includes(query) || w.ua.toLowerCase().includes(query);
+          return (b.title || '').toLowerCase().includes(query) || (b.grammarTitle || '').toLowerCase().includes(query);
         });
 
         main.innerHTML = `
@@ -989,27 +965,83 @@
             <div class="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <div class="flex items-center gap-2 mb-2">
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ffedd5] text-[#9a3412]">${state.activeLevel}</span>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ffe4e6] text-[#9f1239]">Зведений словник</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ffedd5] text-[#9a3412]">
+                    ${isTopicMode ? 'Усі рівні' : state.activeLevel}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#e0f2fe] text-[#0369a1]">Зведена граматика</span>
                 </div>
-                <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-900">Усі слова рівня ${state.activeLevel}</h2>
-                <p class="text-xs sm:text-sm text-stone-500 mt-1">Показано: ${filtered.length} із ${allWords.length}</p>
-              </div>
-              <div id="vocabTools" class="flex items-center gap-2 flex-wrap">
-                <button onclick="toggleHideTranslation()" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${
-                  state.hideTranslation ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
-                }">👁 ${state.hideTranslation ? 'Показати переклад' : 'Сховати переклад'}</button>
-                <button onclick="toggleOnlyStarred()" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${
-                  state.onlyStarred ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
-                }">★ Складні</button>
+                <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-900">
+                  ${isTopicMode ? escapeHtml(state.activeGrammarGlossaryTopic) : `Уся граматика рівня ${state.activeLevel}`}
+                </h2>
+                <p class="text-xs sm:text-sm text-stone-500 mt-1">Показано правил: ${filtered.length} із ${allBlocks.length}</p>
               </div>
             </div>
           </div>
 
-          <div class="vocab-grid ${state.hideTranslation ? 'hide-translation' : ''}">
+          <div class="space-y-5">
             ${filtered.length > 0
-              ? filtered.map(w => renderWordCard({ ...w, span: 3 }, w.lessonId)).join('')
-              : `<div class="col-span-12 bg-white border border-stone-200 rounded-2xl p-8 text-center text-stone-500 text-sm">Слів не знайдено.</div>`
+              ? filtered.map(renderGrammarBlock).join('')
+              : `<div class="g-section text-center text-stone-500 text-sm">Правил не знайдено.</div>`
+            }
+          </div>
+        `;
+        return;
+      }
+
+      // GLOSSARY MODE
+      if (state.mode === 'glossary') {
+        const isTopicMode = Boolean(state.activeGlossaryTopic);
+        const allWords = [];
+
+        state.lessons.forEach(l => {
+          if (!isTopicMode && l.level !== state.activeLevel) return;
+          (l.words || []).forEach(w => {
+            const t = w.subtopic || l.title || 'Інші слова';
+            if (isTopicMode && t !== state.activeGlossaryTopic) return;
+            allWords.push({ ...w, lessonId: l.id, lessonLevel: l.level, subtopic: t });
+          });
+        });
+
+        const filtered = allWords.filter(w => {
+          if (state.onlyStarred && !w.starred) return false;
+          if (!query) return true;
+          return w.en.toLowerCase().includes(query) || w.ua.toLowerCase().includes(query) || (w.subtopic || '').toLowerCase().includes(query);
+        });
+
+        main.innerHTML = `
+          <div class="bg-[#fffdf9] border border-[#e7dfd1] rounded-2xl p-5 sm:p-6 shadow-sm">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ffedd5] text-[#9a3412]">
+                    ${isTopicMode ? 'Усі рівні' : state.activeLevel}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#fce7f3] text-[#9f1239]">Зведений словник</span>
+                </div>
+                <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-900">
+                  ${isTopicMode ? escapeHtml(state.activeGlossaryTopic) : `Усі слова рівня ${state.activeLevel}`}
+                </h2>
+                <p class="text-xs sm:text-sm text-stone-500 mt-1">Показано слів: ${filtered.length} із ${allWords.length}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleHideTranslation()" class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition ${
+                  state.hideTranslation ? 'bg-stone-900 text-white border-stone-900' : 'bg-[#fbf8f2] border-[#e0d6c6] text-stone-700 hover:bg-white'
+                }">
+                  ${state.hideTranslation ? '👁 Показати переклад' : '🙈 Сховати переклад'}
+                </button>
+                <button onclick="toggleOnlyStarred()" class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition ${
+                  state.onlyStarred ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-[#fbf8f2] border-[#e0d6c6] text-stone-700 hover:bg-white'
+                }">
+                  ★ Складні
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3.5">
+            ${filtered.length > 0
+              ? filtered.map(w => renderWordCard(w, w.lessonId, true)).join('')
+              : `<div class="col-span-full g-section text-center text-stone-500 text-sm">Слів не знайдено.</div>`
             }
           </div>
         `;
@@ -1017,114 +1049,129 @@
       }
 
       // LESSON MODE
-      const lesson = getActiveLesson();
+      const lesson = state.lessons.find(l => l.id === state.activeLessonId && l.level === state.activeLevel)
+        || state.lessons.find(l => l.level === state.activeLevel);
+
       if (!lesson) {
         main.innerHTML = `
-          <div class="bg-[#fffdf9] border border-[#e7dfd1] rounded-2xl p-10 text-center">
-            <h2 class="font-serif-display text-2xl font-bold mb-2">Ще немає уроків на рівні ${state.activeLevel}</h2>
-            <p class="text-sm text-stone-500 mb-5">Створи перший урок, щоб почати додавати слова та граматику.</p>
-            <button onclick="openModal('lessonModal')" class="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800">+ Новий урок</button>
+          <div class="g-section text-center py-14 space-y-3">
+            <h2 class="font-serif-display text-2xl font-bold text-stone-900">Рівень ${state.activeLevel} поки порожній</h2>
+            <p class="text-sm text-stone-500">Натисни кнопку нижче, щоб створити перший урок для цього рівня.</p>
+            <button onclick="openNewLessonModal()" class="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition">
+              + Створити урок
+            </button>
           </div>
         `;
         return;
       }
 
       const isVocab = state.activeSection === 'vocab';
-      const words = (lesson.words || []).filter(w => {
-        if (state.onlyStarred && !w.starred) return false;
-        if (!query) return true;
-        return w.en.toLowerCase().includes(query) || w.ua.toLowerCase().includes(query) || (w.subtopic || '').toLowerCase().includes(query);
-      });
+      const words = lesson.words || [];
+      const grammarBlocks = lesson.grammarBlocks || [];
 
-      const headerHtml = `
-        <div class="bg-[#fffdf9] border border-[#e7dfd1] rounded-2xl p-5 sm:p-6 shadow-sm">
+      let bodyHtml = '';
+      if (isVocab) {
+        const filtered = words.filter(w => {
+          if (state.onlyStarred && !w.starred) return false;
+          if (!query) return true;
+          return w.en.toLowerCase().includes(query) || w.ua.toLowerCase().includes(query) || (w.subtopic || '').toLowerCase().includes(query);
+        });
+
+        const groups = new Map();
+        filtered.forEach(w => {
+          const g = w.subtopic || lesson.title;
+          if (!groups.has(g)) groups.set(g, []);
+          groups.get(g).push(w);
+        });
+
+        if (groups.size === 0) {
+          bodyHtml = `<div class="g-section text-center text-stone-500 text-sm">${state.onlyStarred ? 'Немає слів, позначених зірочкою ★.' : 'Слів не знайдено.'}</div>`;
+        } else {
+          bodyHtml = Array.from(groups.entries()).map(([groupName, groupWords]) => `
+            <section class="space-y-3">
+              <div class="flex items-center gap-2.5 border-b border-[#e7dfd1] pb-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#9f1239]"></span>
+                <h3 class="font-serif-display text-xl font-bold text-stone-900">${escapeHtml(groupName)}</h3>
+                <span class="px-2 py-0.5 rounded-full bg-[#ebe4d8] text-stone-600 text-[11px] font-bold">${groupWords.length}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3.5">
+                ${groupWords.map(w => renderWordCard(w, lesson.id, false)).join('')}
+              </div>
+            </section>
+          `).join('');
+        }
+      } else {
+        bodyHtml = grammarBlocks.length > 0
+          ? `<div class="space-y-5">${grammarBlocks.map(renderGrammarBlock).join('')}</div>`
+          : `<div class="g-section text-center text-stone-500 text-sm">Для цього уроку ще не додано правил. Натисни «+ Додати правило».</div>`;
+      }
+
+      main.innerHTML = `
+        <div class="bg-[#fffdf9] border border-[#e7dfd1] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <div class="flex items-center gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ffedd5] text-[#9a3412]">${lesson.level}</span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isVocab ? 'bg-[#ffe4e6] text-[#9f1239]' : 'bg-[#e0f2fe] text-[#0369a1]'}">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isVocab ? 'bg-[#fce7f3] text-[#9f1239]' : 'bg-[#e0f2fe] text-[#0369a1]'}">
                   ${isVocab ? 'Слова (Vocabulary)' : 'Граматика (Grammar)'}
                 </span>
               </div>
               <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-900">
-                ${escapeHtml(isVocab ? lesson.title : (lesson.grammarTitle || 'Grammar'))}
+                ${isVocab ? escapeHtml(lesson.title) : escapeHtml(lesson.grammarTitle || 'Grammar')}
               </h2>
               <p class="text-xs sm:text-sm text-stone-500 mt-1">
-                Урок ${lesson.number} • ${lesson.level} • ${isVocab ? 'Усього слів: ' + (lesson.words || []).length : 'Правил: ' + (lesson.grammarBlocks || []).length}
+                Урок ${lesson.number} • ${lesson.level} • ${isVocab ? `Усього слів: ${words.length}` : `Правил: ${grammarBlocks.length}`}
               </p>
             </div>
 
             ${isVocab ? `
-              <div id="vocabTools" class="flex items-center gap-2 flex-wrap">
-                <button onclick="toggleHideTranslation()" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${
-                  state.hideTranslation ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
-                }">👁 ${state.hideTranslation ? 'Показати переклад' : 'Сховати переклад'}</button>
-                <button onclick="toggleOnlyStarred()" class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${
-                  state.onlyStarred ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-50'
-                }">★ Складні</button>
+              <div id="vocabTools" class="flex flex-wrap items-center gap-2">
+                <button onclick="toggleHideTranslation()" class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition ${
+                  state.hideTranslation ? 'bg-stone-900 text-white border-stone-900' : 'bg-[#fbf8f2] border-[#e0d6c6] text-stone-700 hover:bg-white'
+                }">
+                  ${state.hideTranslation ? '👁 Показати переклад' : '🙈 Сховати переклад'}
+                </button>
+                <button onclick="toggleOnlyStarred()" class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition ${
+                  state.onlyStarred ? 'bg-amber-100 border-amber-300 text-amber-900' : 'bg-[#fbf8f2] border-[#e0d6c6] text-stone-700 hover:bg-white'
+                }">
+                  ★ Складні
+                </button>
               </div>
             ` : ''}
           </div>
 
-          <div class="border-t border-[#e7dfd1] mt-5 pt-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
-              <button onclick="selectSection('vocab')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
-                isVocab ? 'bg-[#ffe4e6] border-[#fecdd3] text-[#9f1239]' : 'bg-white border-stone-300 text-stone-700 hover:bg-stone-50'
-              }">Слова (Vocabulary)</button>
-              <button onclick="selectSection('grammar')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition ${
-                !isVocab ? 'bg-[#e0f2fe] border-[#bae6fd] text-[#0369a1]' : 'bg-white border-stone-300 text-stone-700 hover:bg-stone-50'
-              }">Граматика (Grammar)</button>
+          <div class="pt-4 border-t border-[#efe7da] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="selectLessonSection('${lesson.id}', 'vocab')" class="px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${
+                isVocab ? 'bg-[#fce7f3] border-[#fbcfe8] text-[#9f1239]' : 'bg-white border-stone-200 text-stone-700 hover:bg-stone-50'
+              }">
+                Слова (Vocabulary)
+              </button>
+              <button onclick="selectLessonSection('${lesson.id}', 'grammar')" class="px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${
+                !isVocab ? 'bg-[#e0f2fe] border-[#bae6fd] text-[#0369a1]' : 'bg-white border-stone-200 text-stone-700 hover:bg-stone-50'
+              }">
+                Граматика (Grammar)
+              </button>
             </div>
+
             ${isVocab ? `
-              <button onclick="openModal('wordModal')" class="px-4 py-2 rounded-xl bg-[#9f1239] hover:bg-[#881337] text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+              <button onclick="openModal('wordModal')" class="px-4 py-2 rounded-xl bg-[#9f1239] text-white text-xs sm:text-sm font-semibold hover:bg-[#881337] transition shadow-sm">
                 + Додати слово
               </button>
-            ` : ''}
+            ` : `
+              <button onclick="openModal('grammarModal')" class="px-4 py-2 rounded-xl bg-[#0369a1] text-white text-xs sm:text-sm font-semibold hover:bg-[#075985] transition shadow-sm">
+                + Додати правило
+              </button>
+            `}
           </div>
         </div>
+
+        <div class="space-y-6">${bodyHtml}</div>
       `;
-
-      if (isVocab) {
-        // Group words by subtopic while preserving order
-        const groups = [];
-        const map = new Map();
-        words.forEach(w => {
-          const key = w.subtopic || 'Основні слова';
-          if (!map.has(key)) {
-            const g = { name: key, items: [] };
-            map.set(key, g);
-            groups.push(g);
-          }
-          map.get(key).items.push(w);
-        });
-
-        const groupsHtml = groups.length > 0
-          ? groups.map(g => `
-              <section class="space-y-3">
-                <div class="flex items-center gap-2.5 pb-2 border-b border-[#e7dfd1]">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#9f1239]"></span>
-                  <h3 class="font-serif-display text-xl font-bold text-stone-900">${escapeHtml(g.name)}</h3>
-                  <span class="px-2 py-0.5 rounded-full bg-white border border-[#e7dfd1] text-xs font-semibold text-stone-500">${g.items.length}</span>
-                </div>
-                <div class="vocab-grid ${state.hideTranslation ? 'hide-translation' : ''}">
-                  ${g.items.map(w => renderWordCard(w, lesson.id)).join('')}
-                </div>
-              </section>
-            `).join('')
-          : `<div class="bg-white border border-stone-200 rounded-2xl p-8 text-center text-stone-500 text-sm">Немає слів за поточним фільтром.</div>`;
-
-        main.innerHTML = headerHtml + groupsHtml;
-      } else {
-        const blocks = lesson.grammarBlocks || [];
-        const grammarHtml = blocks.length > 0
-          ? blocks.map(renderGrammarBlock).join('')
-          : `<div class="g-section text-center text-stone-500 text-sm">Конспект граматики для цього уроку ще в процесі.</div>`;
-        main.innerHTML = headerHtml + `<div class="space-y-5">${grammarHtml}</div>`;
-      }
     }
 
     function renderAll() {
-      renderLevelTabs();
+      renderLevels();
       renderSidebar();
       renderMain();
     }
@@ -1132,6 +1179,8 @@
     // Actions
     function selectLevel(lvl) {
       state.activeLevel = lvl;
+      if (state.mode === 'glossary') state.activeGlossaryTopic = null;
+      if (state.mode === 'grammar_glossary') state.activeGrammarGlossaryTopic = null;
       const first = state.lessons.find(l => l.level === lvl);
       state.activeLessonId = first ? first.id : null;
       saveState();
@@ -1146,8 +1195,24 @@
       closeMobileSidebar();
     }
 
-    function selectSection(sec) {
+    function selectLessonSection(id, sec) {
+      state.activeLessonId = id;
       state.activeSection = sec;
+      state.mode = 'lessons';
+      saveState();
+      renderAll();
+      closeMobileSidebar();
+    }
+
+    function selectGlossaryTopic(topic) {
+      state.activeGlossaryTopic = topic;
+      saveState();
+      renderAll();
+      closeMobileSidebar();
+    }
+
+    function selectGrammarGlossaryTopic(topic) {
+      state.activeGrammarGlossaryTopic = topic;
       saveState();
       renderAll();
       closeMobileSidebar();
@@ -1166,55 +1231,33 @@
     }
 
     function toggleStar(lessonId, wordId) {
-      const lesson = state.lessons.find(l => l.id === lessonId);
-      if (!lesson) return;
-      const word = (lesson.words || []).find(w => w.id === wordId);
-      if (!word) return;
-      word.starred = !word.starred;
+      const l = state.lessons.find(x => x.id === lessonId);
+      if (!l) return;
+      const w = (l.words || []).find(x => x.id === wordId);
+      if (!w) return;
+      w.starred = !w.starred;
       saveState();
-      renderMain();
+      renderAll();
     }
 
     function deleteWord(lessonId, wordId) {
-      const lesson = state.lessons.find(l => l.id === lessonId);
-      if (!lesson) return;
-      lesson.words = (lesson.words || []).filter(w => w.id !== wordId);
+      const l = state.lessons.find(x => x.id === lessonId);
+      if (!l) return;
+      l.words = (l.words || []).filter(x => x.id !== wordId);
       saveState();
       renderAll();
       showToast('Слово видалено');
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      el.classList.remove('hidden');
-      el.classList.add('flex');
+    function openNewLessonModal() {
+      const levelLessons = state.lessons.filter(l => l.level === state.activeLevel);
+      document.getElementById('lessonNumber').value = levelLessons.length + 1;
+      document.getElementById('lessonTitle').value = '';
+      document.getElementById('lessonGrammarTitle').value = '';
+      openModal('lessonModal');
     }
 
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      el.classList.add('hidden');
-      el.classList.remove('flex');
-    }
-
-    function openMobileSidebar() {
-      document.getElementById('sidebar').classList.remove('-translate-x-full');
-      document.getElementById('sidebarBackdrop').classList.remove('hidden');
-    }
-
-    function closeMobileSidebar() {
-      document.getElementById('sidebar').classList.add('-translate-x-full');
-      document.getElementById('sidebarBackdrop').classList.add('hidden');
-    }
-
-    // Event bindings
-    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
-    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
-    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
-    document.getElementById('searchInput').addEventListener('input', () => {
-      renderSidebar();
-      renderMain();
-    });
-
+    // Event Listeners
     document.getElementById('modeLessonsBtn').addEventListener('click', () => {
       state.mode = 'lessons';
       saveState();
@@ -1222,75 +1265,102 @@
     });
     document.getElementById('modeGlossaryBtn').addEventListener('click', () => {
       state.mode = 'glossary';
+      state.activeGlossaryTopic = null;
+      saveState();
+      renderAll();
+    });
+    document.getElementById('modeGrammarGlossaryBtn').addEventListener('click', () => {
+      state.mode = 'grammar_glossary';
+      state.activeGrammarGlossaryTopic = null;
       saveState();
       renderAll();
     });
 
-    document.getElementById('addLessonBtn').addEventListener('click', () => {
-      const levelLessons = state.lessons.filter(l => l.level === state.activeLevel);
-      document.getElementById('lNum').value = levelLessons.length + 1;
-      document.getElementById('lLevel').value = state.activeLevel;
-      openModal('lessonModal');
+    document.getElementById('searchInput').addEventListener('input', () => {
+      renderSidebar();
+      renderMain();
     });
 
-    document.getElementById('addLessonForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const number = Number(document.getElementById('lNum').value) || 1;
-      const level = document.getElementById('lLevel').value;
-      const title = document.getElementById('lTitle').value.trim();
-      const grammarTitle = document.getElementById('lGrammar').value.trim();
-      if (!title) return;
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    });
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('newLessonBtn').addEventListener('click', openNewLessonModal);
+
+    document.getElementById('saveWordBtn').addEventListener('click', () => {
+      const en = document.getElementById('wordEn').value.trim();
+      const ua = document.getElementById('wordUa').value.trim();
+      if (!en || !ua) return showToast('Заповни слово та переклад');
+      const lesson = state.lessons.find(l => l.id === state.activeLessonId);
+      if (!lesson) return;
+      lesson.words.push({
+        id: 'w_' + Date.now(),
+        en,
+        ua,
+        phonetic: document.getElementById('wordPhonetic').value.trim(),
+        subtopic: document.getElementById('wordSubtopic').value.trim() || lesson.title,
+        example: document.getElementById('wordExample').value.trim(),
+        starred: false,
+        span: 2
+      });
+      document.getElementById('wordEn').value = '';
+      document.getElementById('wordUa').value = '';
+      document.getElementById('wordPhonetic').value = '';
+      document.getElementById('wordSubtopic').value = '';
+      document.getElementById('wordExample').value = '';
+      saveState();
+      closeModal('wordModal');
+      renderAll();
+      showToast('Слово додано!');
+    });
+
+    document.getElementById('saveLessonBtn').addEventListener('click', () => {
+      const title = document.getElementById('lessonTitle').value.trim();
+      if (!title) return showToast('Введи назву теми');
+      const number = parseInt(document.getElementById('lessonNumber').value, 10) || 1;
+      const grammarTitle = document.getElementById('lessonGrammarTitle').value.trim() || 'Grammar';
       const newLesson = {
         id: 'lesson_' + Date.now(),
+        level: state.activeLevel,
         number,
-        level,
         title,
         grammarTitle,
         words: [],
         grammarBlocks: []
       };
       state.lessons.push(newLesson);
-      state.activeLevel = level;
       state.activeLessonId = newLesson.id;
       state.activeSection = 'vocab';
       state.mode = 'lessons';
       saveState();
       closeModal('lessonModal');
-      e.target.reset();
       renderAll();
       showToast('Урок створено!');
     });
 
-    document.getElementById('addWordForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const lesson = getActiveLesson();
+    document.getElementById('saveGrammarBtn').addEventListener('click', () => {
+      const title = document.getElementById('grammarRuleTitle').value.trim();
+      const body = document.getElementById('grammarRuleBody').value.trim();
+      if (!title || !body) return showToast('Заповни заголовок і текст правила');
+      const lesson = state.lessons.find(l => l.id === state.activeLessonId);
       if (!lesson) return;
-      const newWord = {
-        id: 'w_' + Date.now(),
-        en: document.getElementById('wEn').value.trim(),
-        ua: document.getElementById('wUa').value.trim(),
-        phonetic: document.getElementById('wPhonetic').value.trim(),
-        subtopic: document.getElementById('wSubtopic').value.trim() || lesson.title,
-        example: document.getElementById('wExample').value.trim(),
-        starred: false,
-        span: 3
-      };
-      lesson.words.push(newWord);
+      lesson.grammarBlocks.push({
+        id: 'g_' + Date.now(),
+        type: 'text',
+        title,
+        body
+      });
+      document.getElementById('grammarRuleTitle').value = '';
+      document.getElementById('grammarRuleBody').value = '';
       saveState();
-      closeModal('wordModal');
-      e.target.reset();
+      closeModal('grammarModal');
       renderAll();
-      showToast('Слово додано!');
+      showToast('Правило додано!');
     });
 
-    document.getElementById('resetDemoBtn').addEventListener('click', () => {
-      state = createInitialData();
-      saveState();
-      renderAll();
-      showToast('Дані оновлено до початкових');
-    });
-
-    // Export JSON
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1299,55 +1369,41 @@
       a.download = `wordskills_backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Експорт збережено');
+      showToast('Резервну копію збережено!');
     });
 
-    // Import JSON (supports full backup OR array of words for active lesson)
-    document.getElementById('importInput').addEventListener('change', e => {
+    document.getElementById('importInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = () => {
         try {
-          const data = JSON.parse(ev.target.result);
-          if (Array.isArray(data)) {
-            const lesson = getActiveLesson();
-            if (!lesson) return;
-            data.forEach((w, idx) => {
-              if (w.en && w.ua) {
-                lesson.words.push({
-                  id: w.id || 'imp_' + Date.now() + '_' + idx,
-                  en: w.en,
-                  ua: w.ua,
-                  phonetic: w.phonetic || '',
-                  subtopic: w.subtopic || lesson.title,
-                  example: w.example || '',
-                  starred: Boolean(w.starred),
-                  span: w.span || 3
-                });
-              }
-            });
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.lessons)) {
+            state = parsed;
             saveState();
             renderAll();
-            showToast(`Імпортовано слів: ${data.length}`);
-          } else if (data && Array.isArray(data.lessons)) {
-            state = data;
-            saveState();
-            renderAll();
-            showToast('Базу уроків успішно імпортовано');
+            showToast('Дані успішно імпортовано!');
           } else {
-            showToast('Невідомий формат JSON');
+            showToast('Невірний формат файлу');
           }
         } catch (err) {
-          showToast('Помилка читання файлу JSON');
+          showToast('Помилка читання JSON');
         }
       };
       reader.readAsText(file);
       e.target.value = '';
     });
 
-    // Init
-    renderAll();
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      showToast('Демо-дані відновлено');
+    });
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', renderAll);
   </script>
 </body>
 </html>
